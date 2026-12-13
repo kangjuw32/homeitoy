@@ -41,14 +41,14 @@
       </div>
 
       <div class="capacity-row">
-        <label for="capacity">전체 용량 W <small>(0~30 정수)</small></label>
+        <label for="capacity">전체 용량 W <small>(×100kg, 0~30 정수)</small></label>
         <input id="capacity" type="text" inputmode="numeric" autocomplete="off" />
         <span class="hint">허용 범위: 물품 1~10개, 무게 1~30 정수, 가치 0 이상 정수</span>
       </div>
 
       <table class="items-table">
         <thead>
-          <tr><th>번호</th><th>화물 이름</th><th>무게</th><th>가치(수익)</th><th>가치/무게</th><th></th></tr>
+          <tr><th>번호</th><th>화물 이름</th><th>무게 <small>(×100kg)</small></th><th>가치(수익, 만 원)</th><th>가치/무게</th><th></th></tr>
         </thead>
         <tbody id="items-body"></tbody>
       </table>

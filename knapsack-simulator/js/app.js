@@ -249,14 +249,14 @@
         const item = state.problem.items[idx];
         return el('button', { type: 'button', class: 'pick', 'aria-pressed': state.picks.has(it.id), onclick: () => togglePick(it.id) },
           el('b', {}, `${state.picks.has(it.id) ? '✔ ' : ''}${item.name}`),
-          el('span', {}, `무게 ${item.weight} · 가치 ${item.value}`));
+          el('span', {}, `무게 ${item.weight}(${item.weight * 100}kg) · 가치 ${item.value}`));
       }),
     );
     const sel = userSelection();
     const cap = state.problem.capacity;
     const remain = cap - sel.totalWeight;
     summary.replaceChildren(
-      el('div', { class: 'stat' }, '총무게 ', el('b', {}, sel.totalWeight), ` / ${cap}`),
+      el('div', { class: 'stat' }, '총무게 ', el('b', {}, sel.totalWeight), ` / ${cap} (×100kg)`),
       el('div', { class: 'stat' }, '총가치 ', el('b', {}, sel.totalValue)),
       el('div', { class: 'stat' }, '남은 용량 ', el('b', {}, remain)),
       sel.feasible
@@ -403,7 +403,7 @@
     box.replaceChildren(
       el('div', { class: 'result-grid' },
         kpi('최종 선택 화물', listNames(selection.items)),
-        kpi('총무게', `${selection.totalWeight} / ${capacity}`),
+        kpi('총무게 (×100kg)', `${selection.totalWeight} / ${capacity}`),
         kpi('최대 총가치 dp[n][W]', optimalValue),
         kpi('검증', selection.totalValue === optimalValue && selection.feasible ? '✔ 가치 일치 · 용량 이내' : '✖ 불일치')),
       el('p', {}, el('b', {}, '선택 이유 (역추적): '), `dp[${items.length}][${capacity}]에서 출발해 위쪽 행으로 올라가며 값이 바뀐 행의 화물을 고릅니다.`),
@@ -451,7 +451,7 @@
         : el('tr', {}, el('th', {}, '동적 계획법(DP)'), el('td', { colspan: 4 }, el('span', { class: 'placeholder' }, '먼저 직접 골라 보고, DP 표를 끝까지 계산하면 공개됩니다.'))),
     ];
     box.replaceChildren(el('table', { class: 'compare-table' },
-      el('thead', {}, el('tr', {}, ['방법', '선택 화물', '총무게', '총가치', '판정'].map((h) => el('th', {}, h)))),
+      el('thead', {}, el('tr', {}, ['방법', '선택 화물', '총무게(×100kg)', '총가치', '판정'].map((h) => el('th', {}, h)))),
       el('tbody', {}, rows)));
 
     // 탐욕법 진행 기록
@@ -459,7 +459,7 @@
     log.replaceChildren(
       el('p', {}, el('b', {}, '탐욕법 진행 과정 '), el('small', {}, '(비율 내림차순, 비율이 같으면 입력 순서)')),
       el('table', { class: 'mini-table' },
-        el('thead', {}, el('tr', {}, ['순서', '화물', '무게', '가치', '가치/무게', '남은 용량', '판단'].map((h) => el('th', {}, h)))),
+        el('thead', {}, el('tr', {}, ['순서', '화물', '무게(×100kg)', '가치', '가치/무게', '남은 용량', '판단'].map((h) => el('th', {}, h)))),
         el('tbody', {}, g.log.map((e, k) => el('tr', { class: e.taken ? 'hl' : 'off' },
           el('td', {}, k + 1), el('td', {}, e.item.name), el('td', {}, e.item.weight), el('td', {}, e.item.value),
           el('td', {}, fmtRatio(e.ratio)), el('td', {}, `${e.remainingBefore} → ${e.remainingAfter}`),
@@ -483,7 +483,7 @@
         el('span', { class: `badge ${match ? 'ok' : 'bad'}` }, match ? '일치 ✔' : '불일치 ✖'),
         bf.bestSelections.length > 1 ? ` (최적 조합 ${bf.bestSelections.length}개 — 조합이 달라도 가치가 같으면 모두 정답)` : ''),
       el('table', { class: 'mini-table' },
-        el('thead', {}, el('tr', {}, ['조합', '총무게', '총가치'].map((h) => el('th', {}, h)))),
+        el('thead', {}, el('tr', {}, ['조합', '총무게(×100kg)', '총가치'].map((h) => el('th', {}, h)))),
         el('tbody', {}, shown.map((s) => el('tr', { class: s.totalValue === bf.bestValue ? 'hl' : '' },
           el('td', {}, `{${listNames(s.items)}}`), el('td', {}, s.totalWeight), el('td', {}, s.totalValue))))),
       el('small', {}, `유효한 조합 중 가치 상위 ${shown.length}개만 표시`)));
