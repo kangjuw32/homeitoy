@@ -76,9 +76,6 @@ input[aria-invalid=true] { border-color: var(--bad); background: var(--bad-soft)
 .pick-summary .stat b { font-size: 20px; }
 .pick-summary .over { color: var(--bad); font-weight: 700; }
 .pick-summary .valid { color: var(--ok); font-weight: 700; }
-.truck { height: 14px; background: #eceff4; border-radius: 999px; overflow: hidden; }
-.truck-fill { height: 100%; width: 0; background: var(--brand); transition: width .2s; }
-.truck-fill.over { background: var(--bad); }
 
 .progress { font-size: 14px; color: var(--muted); margin-bottom: 8px; }
 .dp-layout { display: grid; grid-template-columns: minmax(0, 1fr) 330px; gap: 14px; align-items: start; }
@@ -175,3 +172,108 @@ summary { cursor: pointer; font-weight: 700; padding: 4px 0; }
 .pick.opt[aria-pressed=true] { border-color: var(--brand); }
 .opt-tag { position: absolute; top: -10px; right: 8px; font-style: normal; font-size: 11px; font-weight: 700; background: #e8b931; color: #fff; padding: 0 6px; border-radius: 999px; }
 .compare-table tr.best td, .compare-table tr.best th { background: #fff7dd; }
+
+/* ===================== 역동적인 화면 효과 ===================== */
+
+/* 헤더: 은은하게 흐르는 그라데이션 + 달리는 트럭 */
+.page-header { position: relative; overflow: hidden; background: linear-gradient(120deg, #1d2a4d, #24407f, #1d2a4d); background-size: 220% 220%; animation: header-flow 12s ease-in-out infinite; }
+.page-header::after { content: '🚚'; position: absolute; bottom: 6px; left: -60px; font-size: 26px; animation: drive 14s linear infinite; transform: scaleX(-1); opacity: .9; }
+@keyframes header-flow { 0%, 100% { background-position: 0% 50%; } 50% { background-position: 100% 50%; } }
+@keyframes drive { from { left: -60px; } to { left: 105%; } }
+
+/* 처음 열 때 카드가 차례로 떠오름 */
+main > .card { animation: rise .55s cubic-bezier(.2,.8,.2,1) both; }
+main > .card:nth-child(1) { animation-delay: .05s; } main > .card:nth-child(2) { animation-delay: .12s; }
+main > .card:nth-child(3) { animation-delay: .19s; } main > .card:nth-child(4) { animation-delay: .26s; }
+main > .card:nth-child(5) { animation-delay: .33s; } main > .card:nth-child(6) { animation-delay: .40s; }
+main > .card:nth-child(n+7) { animation-delay: .47s; }
+@keyframes rise { from { opacity: 0; transform: translateY(18px); } to { opacity: 1; transform: none; } }
+.card { transition: box-shadow .25s, transform .25s; }
+.card:hover { box-shadow: 0 8px 24px rgba(29, 42, 77, .08); }
+
+/* 버튼 눌림감 */
+.btn { transition: transform .12s, background .15s, color .15s, border-color .15s, box-shadow .15s; }
+.btn:hover:not(:disabled) { transform: translateY(-1px); box-shadow: 0 3px 10px rgba(36, 86, 214, .15); }
+.btn:active:not(:disabled) { transform: translateY(1px) scale(.97); box-shadow: none; }
+
+/* 화물 카드: 들썩 + 선택 시 튀어오름 */
+.pick { transition: transform .18s cubic-bezier(.3,1.6,.5,1), border-color .15s, background .15s, box-shadow .2s; }
+.pick:hover { transform: translateY(-3px); box-shadow: 0 6px 16px rgba(29, 42, 77, .1); }
+.pick:active { transform: scale(.95); }
+.pick[aria-pressed=true] { transform: translateY(-2px); box-shadow: 0 6px 16px rgba(36, 86, 214, .18); }
+.pick.opt .opt-tag { animation: tag-bob 1.6s ease-in-out infinite; }
+@keyframes tag-bob { 0%, 100% { transform: translateY(0); } 50% { transform: translateY(-3px); } }
+
+/* 트럭 장면 */
+.truck-scene { position: relative; margin: 16px auto 4px; padding-bottom: 20px; max-width: 820px; }
+.truck-body { display: flex; align-items: flex-end; }
+.truck-bed { position: relative; flex: 1; height: 70px; border: 3px solid #3b4660; border-top: none; border-radius: 0 0 6px 6px; background: repeating-linear-gradient(90deg, #f6f7fa 0 22px, #eef0f5 22px 23px); padding: 4px 4px 0; display: flex; align-items: flex-end; }
+.cargo-row { display: flex; align-items: flex-end; width: 100%; height: 100%; gap: 0; }
+.cargo { height: 88%; min-width: 0; border-radius: 5px 5px 2px 2px; color: #fff; display: flex; flex-direction: column; align-items: center; justify-content: center; overflow: hidden; border: 2px solid rgba(255,255,255,.75); box-shadow: inset 0 -6px 0 rgba(0,0,0,.12); font-size: 12px; line-height: 1.15; }
+.cargo small { color: rgba(255,255,255,.9); font-weight: 700; }
+.cargo b { font-size: 13px; white-space: nowrap; text-overflow: ellipsis; overflow: hidden; max-width: 100%; padding: 0 3px; }
+.cargo.drop { animation: drop-in .5s cubic-bezier(.3,1.5,.5,1) both; }
+@keyframes drop-in { 0% { transform: translateY(-70px) rotate(-6deg); opacity: 0; } 70% { transform: translateY(4px); opacity: 1; } 100% { transform: none; } }
+.bed-empty { position: absolute; inset: 0; display: grid; place-items: center; color: var(--muted); font-size: 13px; }
+.cap-line { position: absolute; top: -10px; bottom: -3px; width: 0; border-left: 3px dashed var(--bad); }
+.over-zone { position: absolute; top: 0; right: 0; bottom: 0; background: repeating-linear-gradient(45deg, rgba(198,47,47,.18) 0 8px, rgba(198,47,47,.06) 8px 16px); color: var(--bad); font-weight: 800; font-size: 12px; display: grid; place-items: start center; padding-top: 2px; pointer-events: none; animation: blink-zone 1s ease-in-out infinite; }
+@keyframes blink-zone { 50% { opacity: .55; } }
+.truck-cab { flex: 0 0 74px; width: 74px; height: 62px; margin-left: 4px; background: #2456d6; border-radius: 6px 20px 6px 6px; position: relative; }
+.cab-window { position: absolute; top: 8px; right: 10px; width: 30px; height: 20px; background: #cfe0ff; border-radius: 3px 12px 3px 3px; }
+.truck-wheels { position: absolute; left: 0; right: 0; bottom: 4px; height: 26px; pointer-events: none; }
+.truck-wheels i { position: absolute; bottom: 0; width: 26px; height: 26px; border-radius: 50%; background: #2b2f38; border: 6px solid #59606e; }
+.truck-wheels i:nth-child(1) { left: 6%; }
+.truck-wheels i:nth-child(2) { left: calc(100% - 78px - 70px); }
+.truck-wheels i:nth-child(3) { right: 22px; }
+.truck-scene.bounce .truck-wheels i { animation: wheel-spin .45s linear; }
+@keyframes wheel-spin { to { transform: rotate(360deg); } }
+.road { position: absolute; left: 0; right: 0; bottom: 0; height: 4px; background: repeating-linear-gradient(90deg, #c7ccd6 0 26px, transparent 26px 40px); }
+.truck-scene.bounce .truck-body { animation: truck-bounce .45s ease; }
+@keyframes truck-bounce { 30% { transform: translateY(4px); } 60% { transform: translateY(-2px); } }
+.truck-scene.shake { animation: shake .5s ease; }
+@keyframes shake { 15%, 55% { transform: translateX(-7px); } 35%, 75% { transform: translateX(7px); } 90% { transform: translateX(-2px); } }
+
+/* DP 표: 방금 계산한 칸 팝, 참조 칸 깜박임, 역추적 경로 순차 등장 */
+.dp-table td { transition: background .25s; }
+.dp-table td.pop { animation: pop .45s cubic-bezier(.3,1.6,.5,1); }
+@keyframes pop { 0% { transform: scale(.4); } 100% { transform: scale(1); } }
+.dp-table td.cur { animation: pop .45s cubic-bezier(.3,1.6,.5,1), glow 1.4s ease-in-out .45s infinite; }
+@keyframes glow { 50% { box-shadow: 0 0 0 4px rgba(255, 216, 77, .55); } }
+.dp-table td.flash { animation: flash .6s ease; }
+@keyframes flash { 0% { filter: brightness(.82); } 100% { filter: none; } }
+.dp-table td.path { animation: path-in .5s ease both; animation-delay: var(--d, 0ms); }
+@keyframes path-in { 0% { box-shadow: inset 0 0 0 0 var(--path); transform: scale(1.25); } 100% { box-shadow: inset 0 0 0 3px var(--path); transform: none; } }
+.dp-table td.final { animation: path-in .5s ease both, final-glow 1.6s ease-in-out infinite; animation-delay: var(--d, 0ms), .6s; }
+@keyframes final-glow { 50% { box-shadow: inset 0 0 0 3px var(--path), 0 0 12px 2px rgba(255, 138, 61, .6); } }
+
+/* 설명·결과 영역 미끄러져 들어옴 */
+.slide-in { animation: slide-in .35s ease; }
+@keyframes slide-in { from { opacity: 0; transform: translateX(10px); } to { opacity: 1; transform: none; } }
+.flash-in { animation: slide-in .35s ease; }
+
+/* 최적의 답 패널: 막대 성장, 칩 등장, 트로피 반짝 */
+.bar-fill { transition: width .8s cubic-bezier(.2,.8,.2,1); width: 0; }
+.bar-fill.dp { background: linear-gradient(90deg, #e8b931, #ffd84d, #e8b931); background-size: 200% 100%; animation: shimmer 2.4s linear infinite; }
+@keyframes shimmer { from { background-position: 200% 0; } to { background-position: 0 0; } }
+.opt-chip { animation: chip-in .45s cubic-bezier(.3,1.5,.5,1) both; }
+.opt-chip:nth-child(2) { animation-delay: .08s; } .opt-chip:nth-child(3) { animation-delay: .16s; } .opt-chip:nth-child(n+4) { animation-delay: .24s; }
+@keyframes chip-in { from { opacity: 0; transform: scale(.6) translateY(8px); } to { opacity: 1; transform: none; } }
+.answer-kpi.gold { animation: gold-pulse 2.6s ease-in-out infinite; }
+@keyframes gold-pulse { 50% { box-shadow: 0 0 0 5px rgba(232, 185, 49, .18); } }
+
+/* 비교표 최적 행 */
+.compare-table tr { transition: background .3s; }
+
+/* 색종이 + 알림 */
+.confetti-layer { position: fixed; width: 0; height: 0; pointer-events: none; z-index: 1000; }
+.confetti-layer i { position: absolute; width: 9px; height: 13px; border-radius: 2px; animation: confetti 1.2s cubic-bezier(.2,.7,.4,1) forwards; }
+@keyframes confetti { 0% { transform: translate(0,0) rotate(0); opacity: 1; } 100% { transform: translate(var(--dx), calc(var(--dy) + 160px)) rotate(var(--rot)); opacity: 0; } }
+.toast { position: fixed; left: 50%; bottom: 28px; transform: translateX(-50%); background: #1d2a4d; color: #fff; padding: 12px 20px; border-radius: 999px; font-weight: 700; box-shadow: 0 10px 30px rgba(0,0,0,.2); z-index: 1001; animation: toast-in .4s cubic-bezier(.3,1.5,.5,1); }
+.toast.out { opacity: 0; transform: translate(-50%, 20px); transition: opacity .4s, transform .4s; }
+@keyframes toast-in { from { opacity: 0; transform: translate(-50%, 30px); } to { opacity: 1; transform: translate(-50%, 0); } }
+
+/* 동작 줄이기 설정 존중 */
+@media (prefers-reduced-motion: reduce) {
+  *, *::before, *::after { animation: none !important; transition: none !important; }
+  .page-header::after { display: none; }
+}

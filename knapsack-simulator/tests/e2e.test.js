@@ -13,7 +13,7 @@ const IMG = path.join(__dirname, '..', 'docs', 'img');
 
 (async () => {
   const browser = await chromium.launch();
-  const page = await browser.newPage({ viewport: { width: 1280, height: 900 } });
+  const page = await browser.newPage({ viewport: { width: 1280, height: 900 }, reducedMotion: process.env.REDUCED || SHOTS ? 'reduce' : 'no-preference' });
   const jsErrors = [];
   page.on('pageerror', (e) => jsErrors.push(e.message));
   await page.goto(PAGE);
@@ -29,6 +29,8 @@ const IMG = path.join(__dirname, '..', 'docs', 'img');
   });
 
   await check('최적의 답 패널: 첫 화면에서 B·C / 48 / 10 / 10 과 막대 비교 표시', async () => {
+    // 최대 총가치는 0 → 48 로 카운트업 애니메이션되므로 끝날 때까지 기다린다
+    await page.waitForFunction(() => /최대 총가치\s*48/.test(document.querySelector('#answer').innerText), null, { timeout: 3000 });
     const t = await text('#answer');
     assert.match(t, /B 무게 5 · 가치 24/);
     assert.match(t, /C 무게 5 · 가치 24/);
@@ -105,6 +107,21 @@ const IMG = path.join(__dirname, '..', 'docs', 'img');
       await page.locator('section:has(#sec-dp)').screenshot({ path: path.join(IMG, 'dp-done.png') });
       await picks.nth(0).click();
     }
+  });
+
+  await check('트럭 적재함: 선택 화물 블록 표시, 초과 구역, 최적 도달 시 축하 알림', async () => {
+    await page.click('[data-preset=default]');
+    const picks = page.locator('#picker .pick');
+    await picks.nth(0).click(); await picks.nth(1).click(); // A+B = 11 > 10
+    assert.equal(await page.locator('#truck-bed .cargo').count(), 2);
+    assert.equal(await page.locator('#truck-bed .over-zone').count(), 1);
+    await picks.nth(0).click(); await picks.nth(2).click(); // B+C = 최적
+    assert.equal(await page.locator('#truck-bed .over-zone').count(), 0);
+    await page.waitForSelector('.toast', { timeout: 2000 });
+    assert.match(await page.locator('.toast').innerText(), /최적의 조합을 찾았어요/);
+    if (SHOTS) await page.locator('section:has(#sec-pick)').screenshot({ path: path.join(IMG, 'pick-truck.png') });
+    await picks.nth(1).click(); await picks.nth(2).click();
+    await setCap(10); await runAll();
   });
 
   await check('입력 변경 시 실행 결과·진행 상태 초기화', async () => {

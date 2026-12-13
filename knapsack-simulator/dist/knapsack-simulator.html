@@ -83,9 +83,6 @@ input[aria-invalid=true] { border-color: var(--bad); background: var(--bad-soft)
 .pick-summary .stat b { font-size: 20px; }
 .pick-summary .over { color: var(--bad); font-weight: 700; }
 .pick-summary .valid { color: var(--ok); font-weight: 700; }
-.truck { height: 14px; background: #eceff4; border-radius: 999px; overflow: hidden; }
-.truck-fill { height: 100%; width: 0; background: var(--brand); transition: width .2s; }
-.truck-fill.over { background: var(--bad); }
 
 .progress { font-size: 14px; color: var(--muted); margin-bottom: 8px; }
 .dp-layout { display: grid; grid-template-columns: minmax(0, 1fr) 330px; gap: 14px; align-items: start; }
@@ -182,6 +179,111 @@ summary { cursor: pointer; font-weight: 700; padding: 4px 0; }
 .pick.opt[aria-pressed=true] { border-color: var(--brand); }
 .opt-tag { position: absolute; top: -10px; right: 8px; font-style: normal; font-size: 11px; font-weight: 700; background: #e8b931; color: #fff; padding: 0 6px; border-radius: 999px; }
 .compare-table tr.best td, .compare-table tr.best th { background: #fff7dd; }
+
+/* ===================== 역동적인 화면 효과 ===================== */
+
+/* 헤더: 은은하게 흐르는 그라데이션 + 달리는 트럭 */
+.page-header { position: relative; overflow: hidden; background: linear-gradient(120deg, #1d2a4d, #24407f, #1d2a4d); background-size: 220% 220%; animation: header-flow 12s ease-in-out infinite; }
+.page-header::after { content: '🚚'; position: absolute; bottom: 6px; left: -60px; font-size: 26px; animation: drive 14s linear infinite; transform: scaleX(-1); opacity: .9; }
+@keyframes header-flow { 0%, 100% { background-position: 0% 50%; } 50% { background-position: 100% 50%; } }
+@keyframes drive { from { left: -60px; } to { left: 105%; } }
+
+/* 처음 열 때 카드가 차례로 떠오름 */
+main > .card { animation: rise .55s cubic-bezier(.2,.8,.2,1) both; }
+main > .card:nth-child(1) { animation-delay: .05s; } main > .card:nth-child(2) { animation-delay: .12s; }
+main > .card:nth-child(3) { animation-delay: .19s; } main > .card:nth-child(4) { animation-delay: .26s; }
+main > .card:nth-child(5) { animation-delay: .33s; } main > .card:nth-child(6) { animation-delay: .40s; }
+main > .card:nth-child(n+7) { animation-delay: .47s; }
+@keyframes rise { from { opacity: 0; transform: translateY(18px); } to { opacity: 1; transform: none; } }
+.card { transition: box-shadow .25s, transform .25s; }
+.card:hover { box-shadow: 0 8px 24px rgba(29, 42, 77, .08); }
+
+/* 버튼 눌림감 */
+.btn { transition: transform .12s, background .15s, color .15s, border-color .15s, box-shadow .15s; }
+.btn:hover:not(:disabled) { transform: translateY(-1px); box-shadow: 0 3px 10px rgba(36, 86, 214, .15); }
+.btn:active:not(:disabled) { transform: translateY(1px) scale(.97); box-shadow: none; }
+
+/* 화물 카드: 들썩 + 선택 시 튀어오름 */
+.pick { transition: transform .18s cubic-bezier(.3,1.6,.5,1), border-color .15s, background .15s, box-shadow .2s; }
+.pick:hover { transform: translateY(-3px); box-shadow: 0 6px 16px rgba(29, 42, 77, .1); }
+.pick:active { transform: scale(.95); }
+.pick[aria-pressed=true] { transform: translateY(-2px); box-shadow: 0 6px 16px rgba(36, 86, 214, .18); }
+.pick.opt .opt-tag { animation: tag-bob 1.6s ease-in-out infinite; }
+@keyframes tag-bob { 0%, 100% { transform: translateY(0); } 50% { transform: translateY(-3px); } }
+
+/* 트럭 장면 */
+.truck-scene { position: relative; margin: 16px auto 4px; padding-bottom: 20px; max-width: 820px; }
+.truck-body { display: flex; align-items: flex-end; }
+.truck-bed { position: relative; flex: 1; height: 70px; border: 3px solid #3b4660; border-top: none; border-radius: 0 0 6px 6px; background: repeating-linear-gradient(90deg, #f6f7fa 0 22px, #eef0f5 22px 23px); padding: 4px 4px 0; display: flex; align-items: flex-end; }
+.cargo-row { display: flex; align-items: flex-end; width: 100%; height: 100%; gap: 0; }
+.cargo { height: 88%; min-width: 0; border-radius: 5px 5px 2px 2px; color: #fff; display: flex; flex-direction: column; align-items: center; justify-content: center; overflow: hidden; border: 2px solid rgba(255,255,255,.75); box-shadow: inset 0 -6px 0 rgba(0,0,0,.12); font-size: 12px; line-height: 1.15; }
+.cargo small { color: rgba(255,255,255,.9); font-weight: 700; }
+.cargo b { font-size: 13px; white-space: nowrap; text-overflow: ellipsis; overflow: hidden; max-width: 100%; padding: 0 3px; }
+.cargo.drop { animation: drop-in .5s cubic-bezier(.3,1.5,.5,1) both; }
+@keyframes drop-in { 0% { transform: translateY(-70px) rotate(-6deg); opacity: 0; } 70% { transform: translateY(4px); opacity: 1; } 100% { transform: none; } }
+.bed-empty { position: absolute; inset: 0; display: grid; place-items: center; color: var(--muted); font-size: 13px; }
+.cap-line { position: absolute; top: -10px; bottom: -3px; width: 0; border-left: 3px dashed var(--bad); }
+.over-zone { position: absolute; top: 0; right: 0; bottom: 0; background: repeating-linear-gradient(45deg, rgba(198,47,47,.18) 0 8px, rgba(198,47,47,.06) 8px 16px); color: var(--bad); font-weight: 800; font-size: 12px; display: grid; place-items: start center; padding-top: 2px; pointer-events: none; animation: blink-zone 1s ease-in-out infinite; }
+@keyframes blink-zone { 50% { opacity: .55; } }
+.truck-cab { flex: 0 0 74px; width: 74px; height: 62px; margin-left: 4px; background: #2456d6; border-radius: 6px 20px 6px 6px; position: relative; }
+.cab-window { position: absolute; top: 8px; right: 10px; width: 30px; height: 20px; background: #cfe0ff; border-radius: 3px 12px 3px 3px; }
+.truck-wheels { position: absolute; left: 0; right: 0; bottom: 4px; height: 26px; pointer-events: none; }
+.truck-wheels i { position: absolute; bottom: 0; width: 26px; height: 26px; border-radius: 50%; background: #2b2f38; border: 6px solid #59606e; }
+.truck-wheels i:nth-child(1) { left: 6%; }
+.truck-wheels i:nth-child(2) { left: calc(100% - 78px - 70px); }
+.truck-wheels i:nth-child(3) { right: 22px; }
+.truck-scene.bounce .truck-wheels i { animation: wheel-spin .45s linear; }
+@keyframes wheel-spin { to { transform: rotate(360deg); } }
+.road { position: absolute; left: 0; right: 0; bottom: 0; height: 4px; background: repeating-linear-gradient(90deg, #c7ccd6 0 26px, transparent 26px 40px); }
+.truck-scene.bounce .truck-body { animation: truck-bounce .45s ease; }
+@keyframes truck-bounce { 30% { transform: translateY(4px); } 60% { transform: translateY(-2px); } }
+.truck-scene.shake { animation: shake .5s ease; }
+@keyframes shake { 15%, 55% { transform: translateX(-7px); } 35%, 75% { transform: translateX(7px); } 90% { transform: translateX(-2px); } }
+
+/* DP 표: 방금 계산한 칸 팝, 참조 칸 깜박임, 역추적 경로 순차 등장 */
+.dp-table td { transition: background .25s; }
+.dp-table td.pop { animation: pop .45s cubic-bezier(.3,1.6,.5,1); }
+@keyframes pop { 0% { transform: scale(.4); } 100% { transform: scale(1); } }
+.dp-table td.cur { animation: pop .45s cubic-bezier(.3,1.6,.5,1), glow 1.4s ease-in-out .45s infinite; }
+@keyframes glow { 50% { box-shadow: 0 0 0 4px rgba(255, 216, 77, .55); } }
+.dp-table td.flash { animation: flash .6s ease; }
+@keyframes flash { 0% { filter: brightness(.82); } 100% { filter: none; } }
+.dp-table td.path { animation: path-in .5s ease both; animation-delay: var(--d, 0ms); }
+@keyframes path-in { 0% { box-shadow: inset 0 0 0 0 var(--path); transform: scale(1.25); } 100% { box-shadow: inset 0 0 0 3px var(--path); transform: none; } }
+.dp-table td.final { animation: path-in .5s ease both, final-glow 1.6s ease-in-out infinite; animation-delay: var(--d, 0ms), .6s; }
+@keyframes final-glow { 50% { box-shadow: inset 0 0 0 3px var(--path), 0 0 12px 2px rgba(255, 138, 61, .6); } }
+
+/* 설명·결과 영역 미끄러져 들어옴 */
+.slide-in { animation: slide-in .35s ease; }
+@keyframes slide-in { from { opacity: 0; transform: translateX(10px); } to { opacity: 1; transform: none; } }
+.flash-in { animation: slide-in .35s ease; }
+
+/* 최적의 답 패널: 막대 성장, 칩 등장, 트로피 반짝 */
+.bar-fill { transition: width .8s cubic-bezier(.2,.8,.2,1); width: 0; }
+.bar-fill.dp { background: linear-gradient(90deg, #e8b931, #ffd84d, #e8b931); background-size: 200% 100%; animation: shimmer 2.4s linear infinite; }
+@keyframes shimmer { from { background-position: 200% 0; } to { background-position: 0 0; } }
+.opt-chip { animation: chip-in .45s cubic-bezier(.3,1.5,.5,1) both; }
+.opt-chip:nth-child(2) { animation-delay: .08s; } .opt-chip:nth-child(3) { animation-delay: .16s; } .opt-chip:nth-child(n+4) { animation-delay: .24s; }
+@keyframes chip-in { from { opacity: 0; transform: scale(.6) translateY(8px); } to { opacity: 1; transform: none; } }
+.answer-kpi.gold { animation: gold-pulse 2.6s ease-in-out infinite; }
+@keyframes gold-pulse { 50% { box-shadow: 0 0 0 5px rgba(232, 185, 49, .18); } }
+
+/* 비교표 최적 행 */
+.compare-table tr { transition: background .3s; }
+
+/* 색종이 + 알림 */
+.confetti-layer { position: fixed; width: 0; height: 0; pointer-events: none; z-index: 1000; }
+.confetti-layer i { position: absolute; width: 9px; height: 13px; border-radius: 2px; animation: confetti 1.2s cubic-bezier(.2,.7,.4,1) forwards; }
+@keyframes confetti { 0% { transform: translate(0,0) rotate(0); opacity: 1; } 100% { transform: translate(var(--dx), calc(var(--dy) + 160px)) rotate(var(--rot)); opacity: 0; } }
+.toast { position: fixed; left: 50%; bottom: 28px; transform: translateX(-50%); background: #1d2a4d; color: #fff; padding: 12px 20px; border-radius: 999px; font-weight: 700; box-shadow: 0 10px 30px rgba(0,0,0,.2); z-index: 1001; animation: toast-in .4s cubic-bezier(.3,1.5,.5,1); }
+.toast.out { opacity: 0; transform: translate(-50%, 20px); transition: opacity .4s, transform .4s; }
+@keyframes toast-in { from { opacity: 0; transform: translate(-50%, 30px); } to { opacity: 1; transform: translate(-50%, 0); } }
+
+/* 동작 줄이기 설정 존중 */
+@media (prefers-reduced-motion: reduce) {
+  *, *::before, *::after { animation: none !important; transition: none !important; }
+  .page-header::after { display: none; }
+}
 </style>
 </head>
 <body>
@@ -252,7 +354,14 @@ summary { cursor: pointer; font-weight: 700; padding: 4px 0; }
       <p class="desc">트럭에 실을 화물을 클릭해 보세요. 용량을 넘으면 빨간색으로 표시되며, 그 조합은 유효한 해가 아닙니다.</p>
       <div id="picker" class="picker"></div>
       <div id="pick-summary" class="pick-summary"></div>
-      <div class="truck" aria-hidden="true"><div id="truck-fill" class="truck-fill"></div></div>
+      <div class="truck-scene" id="truck-scene" aria-hidden="true">
+        <div class="truck-body">
+          <div class="truck-bed" id="truck-bed"></div>
+          <div class="truck-cab"><div class="cab-window"></div></div>
+        </div>
+        <div class="truck-wheels"><i></i><i></i><i></i></div>
+        <div class="road"></div>
+      </div>
     </section>
 
     <!-- 3·4. 실행 + 시각화 영역 -->
@@ -644,6 +753,112 @@ summary { cursor: pointer; font-weight: 700; padding: 4px 0; }
 </script>
   <script>
 /**
+ * motion.js — 화면 애니메이션 헬퍼 (알고리즘·상태와 무관한 순수 표현 계층)
+ * 사용자가 OS에서 "동작 줄이기"를 켜 두었으면(prefers-reduced-motion) 모든 효과를 생략한다.
+ * window.Motion 으로 노출된다.
+ */
+(function (root) {
+  'use strict';
+
+  const reduced = () => !!(root.matchMedia && root.matchMedia('(prefers-reduced-motion: reduce)').matches);
+
+  /**
+   * 숫자를 from → to 로 부드럽게 올리거나 내린다.
+   * @param {HTMLElement} node  textContent를 바꿀 요소
+   * @param {number} from
+   * @param {number} to
+   * @param {number} [duration=600] ms
+   */
+  function animateNumber(node, from, to, duration = 600) {
+    if (reduced() || from === to || !Number.isFinite(from)) {
+      node.textContent = String(to);
+      return;
+    }
+    const start = performance.now();
+    const ease = (t) => 1 - Math.pow(1 - t, 3); // easeOutCubic
+    const frame = (now) => {
+      const t = Math.min(1, (now - start) / duration);
+      node.textContent = String(Math.round(from + (to - from) * ease(t)));
+      if (t < 1 && node.isConnected) requestAnimationFrame(frame);
+    };
+    node.textContent = String(from);
+    requestAnimationFrame(frame);
+  }
+
+  /**
+   * CSS 애니메이션 클래스를 다시 재생한다(같은 요소에 연속 적용할 때).
+   * @param {HTMLElement} node
+   * @param {string} className
+   */
+  function replay(node, className) {
+    if (reduced()) return;
+    node.classList.remove(className);
+    void node.offsetWidth; // 리플로우로 애니메이션 초기화
+    node.classList.add(className);
+  }
+
+  /**
+   * 요소의 너비(%)를 이전 값에서 새 값으로 전환한다.
+   * @param {HTMLElement} node
+   * @param {number} fromPct
+   * @param {number} toPct
+   */
+  function growWidth(node, fromPct, toPct) {
+    if (reduced()) {
+      node.style.width = `${toPct}%`;
+      return;
+    }
+    node.style.width = `${fromPct}%`;
+    requestAnimationFrame(() => requestAnimationFrame(() => { node.style.width = `${toPct}%`; }));
+  }
+
+  /**
+   * 기준 요소 위에서 색종이를 터뜨린다(외부 라이브러리 없이 DOM + CSS).
+   * @param {HTMLElement} anchor
+   */
+  function confetti(anchor) {
+    if (reduced() || !anchor) return;
+    const rect = anchor.getBoundingClientRect();
+    const colors = ['#e8b931', '#2456d6', '#138a4f', '#ff8a3d', '#c62f2f', '#8e5bd6'];
+    const layer = document.createElement('div');
+    layer.className = 'confetti-layer';
+    layer.style.left = `${rect.left + rect.width / 2}px`;
+    layer.style.top = `${rect.top + Math.min(rect.height, 80) / 2}px`;
+    for (let i = 0; i < 40; i++) {
+      const bit = document.createElement('i');
+      const angle = Math.random() * Math.PI * 2;
+      const dist = 80 + Math.random() * 160;
+      bit.style.setProperty('--dx', `${Math.cos(angle) * dist}px`);
+      bit.style.setProperty('--dy', `${Math.sin(angle) * dist - 60}px`);
+      bit.style.setProperty('--rot', `${Math.random() * 720 - 360}deg`);
+      bit.style.background = colors[i % colors.length];
+      bit.style.animationDelay = `${Math.random() * 80}ms`;
+      layer.appendChild(bit);
+    }
+    document.body.appendChild(layer);
+    setTimeout(() => layer.remove(), 1400);
+  }
+
+  /**
+   * 화면 아래쪽에 잠깐 떴다 사라지는 알림.
+   * @param {string} message
+   */
+  function toast(message) {
+    document.querySelectorAll('.toast').forEach((old) => old.remove()); // 알림이 겹쳐 쌓이지 않게
+    const node = document.createElement('div');
+    node.className = 'toast';
+    node.setAttribute('role', 'status');
+    node.textContent = message;
+    document.body.appendChild(node);
+    setTimeout(() => node.classList.add('out'), 2200);
+    setTimeout(() => node.remove(), 2700);
+  }
+
+  root.Motion = { reduced, animateNumber, replay, growWidth, confetti, toast };
+})(typeof self !== 'undefined' ? self : this);
+</script>
+  <script>
+/**
  * app.js — 시뮬레이터 UI 계층
  * 알고리즘은 knapsack.js(window.Knapsack)에만 있고, 이 파일은 상태 관리와 화면 렌더링만 담당한다.
  * 보안: 사용자 입력(화물 이름 등)은 innerHTML에 넣지 않고 항상 textContent로 출력한다.
@@ -651,6 +866,11 @@ summary { cursor: pointer; font-weight: 700; padding: 4px 0; }
 (function () {
   'use strict';
   const K = window.Knapsack;
+  // 애니메이션 모듈이 없어도 시뮬레이터는 동작하도록 no-op 대체
+  const M = window.Motion || {
+    reduced: () => true, animateNumber: (n, f, t) => { n.textContent = String(t); }, replay: () => {},
+    growWidth: (n, f, t) => { n.style.width = `${t}%`; }, confetti: () => {}, toast: () => {},
+  };
   const $ = (id) => document.getElementById(id);
 
   // ---------------------------------------------------------------------------
@@ -715,6 +935,8 @@ summary { cursor: pointer; font-weight: 700; padding: 4px 0; }
     stepIndex: 0, // 완료된 계산 단계 수 (0 ~ steps.length)
     autoTimer: null,
     showAnswer: true, // 최적의 답 패널 공개 여부 (DP를 끝까지 실행하면 항상 공개)
+    // 애니메이션용 이전 화면 상태 (변화량만 움직이게 하기 위함)
+    anim: { truckIds: new Set(), wasOver: false, userWasOptimal: false, bars: {}, opt: null },
   };
 
   const isDone = () => state.solution !== null && state.stepIndex >= state.solution.steps.length;
@@ -738,7 +960,9 @@ summary { cursor: pointer; font-weight: 700; padding: 4px 0; }
     state.solution = res.ok ? K.solveDp(res.problem) : null;
     state.greedy = res.ok ? K.solveGreedy(res.problem) : null;
     state.stepIndex = 0;
+    state.anim.userWasOptimal = false;
     $('reset-notice').hidden = !(notify && hadProgress);
+    if (!$('reset-notice').hidden) M.replay($('reset-notice'), 'flash-in');
     renderAllExceptInputs();
   }
 
@@ -774,6 +998,18 @@ summary { cursor: pointer; font-weight: 700; padding: 4px 0; }
     renderPicker();
     renderAnswer();
     renderCompare();
+    celebrateIfOptimal();
+  }
+
+  /** 사용자 조합이 처음으로 최적값에 도달하면 색종이 + 알림 */
+  function celebrateIfOptimal() {
+    const sel = userSelection();
+    const optimal = !!sel && sel.indices.length > 0 && sel.feasible && sel.totalValue === state.solution.optimalValue;
+    if (optimal && !state.anim.userWasOptimal) {
+      M.confetti($('truck-scene'));
+      M.toast(`🎉 최적의 조합을 찾았어요! 총가치 ${sel.totalValue}`);
+    }
+    state.anim.userWasOptimal = optimal;
   }
 
   function toggleAnswer() {
@@ -892,11 +1128,10 @@ summary { cursor: pointer; font-weight: 700; padding: 4px 0; }
   function renderPicker() {
     const picker = $('picker');
     const summary = $('pick-summary');
-    const fill = $('truck-fill');
     if (!state.problem) {
       picker.replaceChildren(el('div', { class: 'placeholder' }, '입력 오류를 먼저 해결하면 화물을 고를 수 있습니다.'));
       summary.replaceChildren();
-      fill.style.width = '0';
+      renderTruck(null);
       return;
     }
     picker.replaceChildren(
@@ -920,8 +1155,54 @@ summary { cursor: pointer; font-weight: 700; padding: 4px 0; }
         ? el('div', { class: 'valid' }, '✔ 용량 이내 — 유효한 조합')
         : el('div', { class: 'over' }, `✖ 용량 ${-remain} 초과 — 유효하지 않은 조합 (트럭에 실을 수 없음)`),
     );
-    fill.style.width = cap === 0 ? (sel.totalWeight > 0 ? '100%' : '0') : `${Math.min(100, (sel.totalWeight / cap) * 100)}%`;
-    fill.classList.toggle('over', !sel.feasible);
+    renderTruck(sel);
+  }
+
+  /** 화물 색상 (입력 순서 기준) */
+  const CARGO_COLORS = ['#4f7cf0', '#f0a83a', '#3bb273', '#e0607e', '#8e6cdc', '#2bb0c4', '#d9822b', '#6b8e23', '#c0569e', '#5c6bc0'];
+
+  /**
+   * 트럭 적재함에 선택 화물을 무게 비례 블록으로 쌓아 보여준다.
+   * 새로 실린 화물은 떨어지는 애니메이션, 용량을 처음 넘는 순간 트럭이 흔들린다.
+   * @param {object|null} sel  userSelection() 결과
+   */
+  function renderTruck(sel) {
+    const bed = $('truck-bed');
+    const scene = $('truck-scene');
+    if (!sel) {
+      bed.replaceChildren();
+      state.anim.truckIds = new Set();
+      return;
+    }
+    const cap = state.problem.capacity;
+    const scale = Math.max(cap, sel.totalWeight);
+    const ids = new Set();
+    const blocks = state.rawItems
+      .map((it, idx) => ({ it, idx }))
+      .filter(({ it }) => state.picks.has(it.id))
+      .map(({ it, idx }) => {
+        ids.add(it.id);
+        const item = state.problem.items[idx];
+        const isNew = !state.anim.truckIds.has(it.id);
+        return el('div', {
+          class: `cargo${isNew && !M.reduced() ? ' drop' : ''}`,
+          style: `flex-basis:${(item.weight / scale) * 100}%;background:${CARGO_COLORS[idx % CARGO_COLORS.length]}`,
+          title: `${item.name} · 무게 ${item.weight} · 가치 ${item.value}`,
+        }, el('b', {}, item.name), el('small', {}, `${item.weight}`));
+      });
+    const children = [el('div', { class: 'cargo-row' }, blocks)];
+    if (scale === 0) children.push(el('span', { class: 'bed-empty' }, '용량 0 — 실을 수 있는 공간이 없습니다'));
+    else if (blocks.length === 0) children.push(el('span', { class: 'bed-empty' }, `빈 적재함 · 용량 ${cap} (${cap * 100}kg)`));
+    if (scale > cap) {
+      const capPct = (cap / scale) * 100;
+      children.push(el('div', { class: 'over-zone', style: `left:${capPct}%` }, '초과!'));
+      children.push(el('div', { class: 'cap-line', style: `left:${capPct}%` }));
+    }
+    bed.replaceChildren(...children);
+    if (!sel.feasible && !state.anim.wasOver) M.replay(scene, 'shake');
+    else if (blocks.length && sel.feasible && ids.size > state.anim.truckIds.size) M.replay(scene, 'bounce');
+    state.anim.wasOver = !sel.feasible;
+    state.anim.truckIds = ids;
   }
 
   function renderControls() {
@@ -995,13 +1276,18 @@ summary { cursor: pointer; font-weight: 700; padding: 4px 0; }
         if (isInit) classes.push('init');
         if (!isComputed) classes.push('pending');
         if (cur && !done) {
-          if (cur.i === i && cur.w === w) classes.push('cur');
-          else if (cur.excludeRef.i === i && cur.excludeRef.w === w) classes.push('ex');
-          else if (cur.includeRef && cur.includeRef.i === i && cur.includeRef.w === w) classes.push('in');
+          if (cur.i === i && cur.w === w) classes.push('cur', 'pop');
+          else if (cur.excludeRef.i === i && cur.excludeRef.w === w) classes.push('ex', 'flash');
+          else if (cur.includeRef && cur.includeRef.i === i && cur.includeRef.w === w) classes.push('in', 'flash');
         }
         if (done && pathCells.has(`${i},${w}`)) classes.push('path');
         if (done && i === items.length && w === capacity) classes.push('final');
-        cells.push(el('td', { class: classes.join(' '), title: `dp[${i}][${w}]` }, isComputed ? dp[i][w] : '·'));
+        // 역추적 경로는 아래(dp[n][W])에서 위로 차례로 나타나게 지연시간 부여
+        const pathOrder = done && pathCells.has(`${i},${w}`) ? items.length - i : null;
+        cells.push(el('td', {
+          class: classes.join(' '), title: `dp[${i}][${w}]`,
+          style: pathOrder !== null ? `--d:${pathOrder * 160}ms` : null,
+        }, isComputed ? dp[i][w] : '·'));
       }
       rows.push(el('tr', { class: done && takenRows.has(i) ? 'taken' : '' }, label, cells));
     }
@@ -1043,12 +1329,17 @@ summary { cursor: pointer; font-weight: 700; padding: 4px 0; }
     else verdictText = `→ max(${s.excludeValue}, ${s.includeValue}) = ${s.result} · 싣지 않는 편이 더 이득이므로 제외합니다.`;
     lines.push(el('div', { class: `verdict ${s.decision}` }, verdictText));
     box.replaceChildren(...lines);
+    // 빠른 자동 재생 중에는 애니메이션이 끝나기 전에 다음 단계가 와서 흐려 보이므로 생략
+    const fastAuto = !!state.autoTimer && Number($('speed').value) < 400;
+    if (fastAuto) box.classList.remove('slide-in');
+    else M.replay(box, 'slide-in');
   }
 
   function renderResult() {
     const box = $('result');
     if (!state.solution) return box.replaceChildren(el('div', { class: 'placeholder' }, '입력 오류를 해결하면 결과를 볼 수 있습니다.'));
     if (!isDone()) {
+      state.anim.resultShown = false;
       return box.replaceChildren(el('div', { class: 'placeholder' }, 'DP 표를 끝까지 계산하면 최적 조합과 선택 이유가 표시됩니다. 「알고리즘 실행 (끝까지)」를 눌러도 됩니다.'));
     }
     const { selection, trace, optimalValue } = state.solution;
@@ -1067,6 +1358,8 @@ summary { cursor: pointer; font-weight: 700; padding: 4px 0; }
       el('p', {}, el('b', {}, '선택 이유 (역추적): '), `dp[${items.length}][${capacity}]에서 출발해 위쪽 행으로 올라가며 값이 바뀐 행의 화물을 고릅니다.`),
       el('ol', { class: 'trace' }, traceList),
     );
+    if (!state.anim.resultShown) M.replay(box, 'slide-in');
+    state.anim.resultShown = true;
   }
 
   /** 맨 위 「최적의 답」 패널: 최적 조합·총무게·최대 가치와 세 방법의 가치 막대 비교 */
@@ -1077,6 +1370,7 @@ summary { cursor: pointer; font-weight: 700; padding: 4px 0; }
     toggle.textContent = isRevealed() ? '정답 가리기' : '정답 보기';
     if (!state.solution) return box.replaceChildren(el('div', { class: 'placeholder' }, '입력 오류를 해결하면 최적의 답이 표시됩니다.'));
     if (!isRevealed()) {
+      resetAnswerAnim();
       return box.replaceChildren(el('div', { class: 'placeholder' },
         '정답을 가려 두었습니다. 아래 ②에서 직접 골라 본 뒤 「정답 보기」를 누르거나, ③에서 DP를 끝까지 실행하세요.'));
     }
@@ -1089,6 +1383,14 @@ summary { cursor: pointer; font-weight: 700; padding: 4px 0; }
       ? best.items.map((it) => el('span', { class: 'opt-chip' }, el('b', {}, it.name), ` 무게 ${it.weight} · 가치 ${it.value}`))
       : [el('span', { class: 'opt-chip none' }, '실을 수 있는 화물 없음 (용량에 맞는 화물이 없음)')];
 
+    const bars = state.anim.bars;
+    /** 이전 너비에서 새 너비로 자라는 막대 */
+    const bar = (cls, pct) => {
+      const node = el('div', { class: `bar-fill ${cls}` });
+      M.growWidth(node, bars[cls] ?? 0, pct);
+      bars[cls] = pct;
+      return node;
+    };
     const barRow = (label, sel, cls) => {
       let note;
       let pct;
@@ -1099,9 +1401,13 @@ summary { cursor: pointer; font-weight: 700; padding: 4px 0; }
       }
       return el('div', { class: 'bar-row' },
         el('span', { class: 'bar-label' }, label),
-        el('div', { class: 'bar-track' }, el('div', { class: `bar-fill ${cls}`, style: `width:${pct}%` })),
+        el('div', { class: 'bar-track' }, bar(cls, pct)),
         el('span', { class: `bar-note${sel.feasible ? '' : ' over'}` }, note, el('small', {}, ` {${listNames(sel.items)}}`)));
     };
+
+    const optNode = el('span', {}, opt);
+    M.animateNumber(optNode, state.anim.opt ?? 0, opt);
+    state.anim.opt = opt;
 
     const bf = K.solveBruteForce(state.problem);
     const others = bf.bestSelections.filter((s) => s.indices.join() !== best.indices.join());
@@ -1109,7 +1415,7 @@ summary { cursor: pointer; font-weight: 700; padding: 4px 0; }
     box.replaceChildren(
       el('div', { class: 'answer-main' },
         el('div', { class: 'answer-combo' }, el('div', { class: 'label' }, '최적 조합 (이 화물들을 실으세요)'), el('div', { class: 'chips' }, chips)),
-        el('div', { class: 'answer-kpi gold' }, el('div', { class: 'label' }, '최대 총가치'), el('div', { class: 'value' }, opt, el('small', {}, ' 만 원'))),
+        el('div', { class: 'answer-kpi gold' }, el('div', { class: 'label' }, '최대 총가치'), el('div', { class: 'value' }, optNode, el('small', {}, ' 만 원'))),
         el('div', { class: 'answer-kpi' }, el('div', { class: 'label' }, '총무게 / 용량 (×100kg)'),
           el('div', { class: 'value' }, `${best.totalWeight} / ${capacity}`),
           el('small', {}, `${best.totalWeight * 100}kg / ${capacity * 100}kg · 남은 ${(capacity - best.totalWeight) * 100}kg`))),
@@ -1120,6 +1426,12 @@ summary { cursor: pointer; font-weight: 700; padding: 4px 0; }
       ...(others.length ? [el('p', { class: 'answer-note' }, `※ 같은 최대 가치(${opt})를 내는 다른 조합도 있습니다: ${others.map((s) => `{${listNames(s.items)}}`).join(', ')} — 모두 정답입니다.`)] : []),
       el('p', { class: 'answer-note' }, '이 답을 DP가 어떻게 찾는지는 ③에서 한 칸씩, 왜 탐욕법과 다른지는 ⑤에서 확인할 수 있습니다.'),
     );
+  }
+
+  /** 정답을 가렸다가 다시 보이면 막대·숫자가 0부터 다시 자라도록 기억을 지운다. */
+  function resetAnswerAnim() {
+    state.anim.bars = {};
+    state.anim.opt = null;
   }
 
   function kpi(label, value) {

@@ -6,6 +6,11 @@
 (function () {
   'use strict';
   const K = window.Knapsack;
+  // 애니메이션 모듈이 없어도 시뮬레이터는 동작하도록 no-op 대체
+  const M = window.Motion || {
+    reduced: () => true, animateNumber: (n, f, t) => { n.textContent = String(t); }, replay: () => {},
+    growWidth: (n, f, t) => { n.style.width = `${t}%`; }, confetti: () => {}, toast: () => {},
+  };
   const $ = (id) => document.getElementById(id);
 
   // ---------------------------------------------------------------------------
@@ -70,6 +75,8 @@
     stepIndex: 0, // 완료된 계산 단계 수 (0 ~ steps.length)
     autoTimer: null,
     showAnswer: true, // 최적의 답 패널 공개 여부 (DP를 끝까지 실행하면 항상 공개)
+    // 애니메이션용 이전 화면 상태 (변화량만 움직이게 하기 위함)
+    anim: { truckIds: new Set(), wasOver: false, userWasOptimal: false, bars: {}, opt: null },
   };
 
   const isDone = () => state.solution !== null && state.stepIndex >= state.solution.steps.length;
@@ -93,7 +100,9 @@
     state.solution = res.ok ? K.solveDp(res.problem) : null;
     state.greedy = res.ok ? K.solveGreedy(res.problem) : null;
     state.stepIndex = 0;
+    state.anim.userWasOptimal = false;
     $('reset-notice').hidden = !(notify && hadProgress);
+    if (!$('reset-notice').hidden) M.replay($('reset-notice'), 'flash-in');
     renderAllExceptInputs();
   }
 
@@ -129,6 +138,18 @@
     renderPicker();
     renderAnswer();
     renderCompare();
+    celebrateIfOptimal();
+  }
+
+  /** 사용자 조합이 처음으로 최적값에 도달하면 색종이 + 알림 */
+  function celebrateIfOptimal() {
+    const sel = userSelection();
+    const optimal = !!sel && sel.indices.length > 0 && sel.feasible && sel.totalValue === state.solution.optimalValue;
+    if (optimal && !state.anim.userWasOptimal) {
+      M.confetti($('truck-scene'));
+      M.toast(`🎉 최적의 조합을 찾았어요! 총가치 ${sel.totalValue}`);
+    }
+    state.anim.userWasOptimal = optimal;
   }
 
   function toggleAnswer() {
@@ -247,11 +268,10 @@
   function renderPicker() {
     const picker = $('picker');
     const summary = $('pick-summary');
-    const fill = $('truck-fill');
     if (!state.problem) {
       picker.replaceChildren(el('div', { class: 'placeholder' }, '입력 오류를 먼저 해결하면 화물을 고를 수 있습니다.'));
       summary.replaceChildren();
-      fill.style.width = '0';
+      renderTruck(null);
       return;
     }
     picker.replaceChildren(
@@ -275,8 +295,54 @@
         ? el('div', { class: 'valid' }, '✔ 용량 이내 — 유효한 조합')
         : el('div', { class: 'over' }, `✖ 용량 ${-remain} 초과 — 유효하지 않은 조합 (트럭에 실을 수 없음)`),
     );
-    fill.style.width = cap === 0 ? (sel.totalWeight > 0 ? '100%' : '0') : `${Math.min(100, (sel.totalWeight / cap) * 100)}%`;
-    fill.classList.toggle('over', !sel.feasible);
+    renderTruck(sel);
+  }
+
+  /** 화물 색상 (입력 순서 기준) */
+  const CARGO_COLORS = ['#4f7cf0', '#f0a83a', '#3bb273', '#e0607e', '#8e6cdc', '#2bb0c4', '#d9822b', '#6b8e23', '#c0569e', '#5c6bc0'];
+
+  /**
+   * 트럭 적재함에 선택 화물을 무게 비례 블록으로 쌓아 보여준다.
+   * 새로 실린 화물은 떨어지는 애니메이션, 용량을 처음 넘는 순간 트럭이 흔들린다.
+   * @param {object|null} sel  userSelection() 결과
+   */
+  function renderTruck(sel) {
+    const bed = $('truck-bed');
+    const scene = $('truck-scene');
+    if (!sel) {
+      bed.replaceChildren();
+      state.anim.truckIds = new Set();
+      return;
+    }
+    const cap = state.problem.capacity;
+    const scale = Math.max(cap, sel.totalWeight);
+    const ids = new Set();
+    const blocks = state.rawItems
+      .map((it, idx) => ({ it, idx }))
+      .filter(({ it }) => state.picks.has(it.id))
+      .map(({ it, idx }) => {
+        ids.add(it.id);
+        const item = state.problem.items[idx];
+        const isNew = !state.anim.truckIds.has(it.id);
+        return el('div', {
+          class: `cargo${isNew && !M.reduced() ? ' drop' : ''}`,
+          style: `flex-basis:${(item.weight / scale) * 100}%;background:${CARGO_COLORS[idx % CARGO_COLORS.length]}`,
+          title: `${item.name} · 무게 ${item.weight} · 가치 ${item.value}`,
+        }, el('b', {}, item.name), el('small', {}, `${item.weight}`));
+      });
+    const children = [el('div', { class: 'cargo-row' }, blocks)];
+    if (scale === 0) children.push(el('span', { class: 'bed-empty' }, '용량 0 — 실을 수 있는 공간이 없습니다'));
+    else if (blocks.length === 0) children.push(el('span', { class: 'bed-empty' }, `빈 적재함 · 용량 ${cap} (${cap * 100}kg)`));
+    if (scale > cap) {
+      const capPct = (cap / scale) * 100;
+      children.push(el('div', { class: 'over-zone', style: `left:${capPct}%` }, '초과!'));
+      children.push(el('div', { class: 'cap-line', style: `left:${capPct}%` }));
+    }
+    bed.replaceChildren(...children);
+    if (!sel.feasible && !state.anim.wasOver) M.replay(scene, 'shake');
+    else if (blocks.length && sel.feasible && ids.size > state.anim.truckIds.size) M.replay(scene, 'bounce');
+    state.anim.wasOver = !sel.feasible;
+    state.anim.truckIds = ids;
   }
 
   function renderControls() {
@@ -350,13 +416,18 @@
         if (isInit) classes.push('init');
         if (!isComputed) classes.push('pending');
         if (cur && !done) {
-          if (cur.i === i && cur.w === w) classes.push('cur');
-          else if (cur.excludeRef.i === i && cur.excludeRef.w === w) classes.push('ex');
-          else if (cur.includeRef && cur.includeRef.i === i && cur.includeRef.w === w) classes.push('in');
+          if (cur.i === i && cur.w === w) classes.push('cur', 'pop');
+          else if (cur.excludeRef.i === i && cur.excludeRef.w === w) classes.push('ex', 'flash');
+          else if (cur.includeRef && cur.includeRef.i === i && cur.includeRef.w === w) classes.push('in', 'flash');
         }
         if (done && pathCells.has(`${i},${w}`)) classes.push('path');
         if (done && i === items.length && w === capacity) classes.push('final');
-        cells.push(el('td', { class: classes.join(' '), title: `dp[${i}][${w}]` }, isComputed ? dp[i][w] : '·'));
+        // 역추적 경로는 아래(dp[n][W])에서 위로 차례로 나타나게 지연시간 부여
+        const pathOrder = done && pathCells.has(`${i},${w}`) ? items.length - i : null;
+        cells.push(el('td', {
+          class: classes.join(' '), title: `dp[${i}][${w}]`,
+          style: pathOrder !== null ? `--d:${pathOrder * 160}ms` : null,
+        }, isComputed ? dp[i][w] : '·'));
       }
       rows.push(el('tr', { class: done && takenRows.has(i) ? 'taken' : '' }, label, cells));
     }
@@ -398,12 +469,17 @@
     else verdictText = `→ max(${s.excludeValue}, ${s.includeValue}) = ${s.result} · 싣지 않는 편이 더 이득이므로 제외합니다.`;
     lines.push(el('div', { class: `verdict ${s.decision}` }, verdictText));
     box.replaceChildren(...lines);
+    // 빠른 자동 재생 중에는 애니메이션이 끝나기 전에 다음 단계가 와서 흐려 보이므로 생략
+    const fastAuto = !!state.autoTimer && Number($('speed').value) < 400;
+    if (fastAuto) box.classList.remove('slide-in');
+    else M.replay(box, 'slide-in');
   }
 
   function renderResult() {
     const box = $('result');
     if (!state.solution) return box.replaceChildren(el('div', { class: 'placeholder' }, '입력 오류를 해결하면 결과를 볼 수 있습니다.'));
     if (!isDone()) {
+      state.anim.resultShown = false;
       return box.replaceChildren(el('div', { class: 'placeholder' }, 'DP 표를 끝까지 계산하면 최적 조합과 선택 이유가 표시됩니다. 「알고리즘 실행 (끝까지)」를 눌러도 됩니다.'));
     }
     const { selection, trace, optimalValue } = state.solution;
@@ -422,6 +498,8 @@
       el('p', {}, el('b', {}, '선택 이유 (역추적): '), `dp[${items.length}][${capacity}]에서 출발해 위쪽 행으로 올라가며 값이 바뀐 행의 화물을 고릅니다.`),
       el('ol', { class: 'trace' }, traceList),
     );
+    if (!state.anim.resultShown) M.replay(box, 'slide-in');
+    state.anim.resultShown = true;
   }
 
   /** 맨 위 「최적의 답」 패널: 최적 조합·총무게·최대 가치와 세 방법의 가치 막대 비교 */
@@ -432,6 +510,7 @@
     toggle.textContent = isRevealed() ? '정답 가리기' : '정답 보기';
     if (!state.solution) return box.replaceChildren(el('div', { class: 'placeholder' }, '입력 오류를 해결하면 최적의 답이 표시됩니다.'));
     if (!isRevealed()) {
+      resetAnswerAnim();
       return box.replaceChildren(el('div', { class: 'placeholder' },
         '정답을 가려 두었습니다. 아래 ②에서 직접 골라 본 뒤 「정답 보기」를 누르거나, ③에서 DP를 끝까지 실행하세요.'));
     }
@@ -444,6 +523,14 @@
       ? best.items.map((it) => el('span', { class: 'opt-chip' }, el('b', {}, it.name), ` 무게 ${it.weight} · 가치 ${it.value}`))
       : [el('span', { class: 'opt-chip none' }, '실을 수 있는 화물 없음 (용량에 맞는 화물이 없음)')];
 
+    const bars = state.anim.bars;
+    /** 이전 너비에서 새 너비로 자라는 막대 */
+    const bar = (cls, pct) => {
+      const node = el('div', { class: `bar-fill ${cls}` });
+      M.growWidth(node, bars[cls] ?? 0, pct);
+      bars[cls] = pct;
+      return node;
+    };
     const barRow = (label, sel, cls) => {
       let note;
       let pct;
@@ -454,9 +541,13 @@
       }
       return el('div', { class: 'bar-row' },
         el('span', { class: 'bar-label' }, label),
-        el('div', { class: 'bar-track' }, el('div', { class: `bar-fill ${cls}`, style: `width:${pct}%` })),
+        el('div', { class: 'bar-track' }, bar(cls, pct)),
         el('span', { class: `bar-note${sel.feasible ? '' : ' over'}` }, note, el('small', {}, ` {${listNames(sel.items)}}`)));
     };
+
+    const optNode = el('span', {}, opt);
+    M.animateNumber(optNode, state.anim.opt ?? 0, opt);
+    state.anim.opt = opt;
 
     const bf = K.solveBruteForce(state.problem);
     const others = bf.bestSelections.filter((s) => s.indices.join() !== best.indices.join());
@@ -464,7 +555,7 @@
     box.replaceChildren(
       el('div', { class: 'answer-main' },
         el('div', { class: 'answer-combo' }, el('div', { class: 'label' }, '최적 조합 (이 화물들을 실으세요)'), el('div', { class: 'chips' }, chips)),
-        el('div', { class: 'answer-kpi gold' }, el('div', { class: 'label' }, '최대 총가치'), el('div', { class: 'value' }, opt, el('small', {}, ' 만 원'))),
+        el('div', { class: 'answer-kpi gold' }, el('div', { class: 'label' }, '최대 총가치'), el('div', { class: 'value' }, optNode, el('small', {}, ' 만 원'))),
         el('div', { class: 'answer-kpi' }, el('div', { class: 'label' }, '총무게 / 용량 (×100kg)'),
           el('div', { class: 'value' }, `${best.totalWeight} / ${capacity}`),
           el('small', {}, `${best.totalWeight * 100}kg / ${capacity * 100}kg · 남은 ${(capacity - best.totalWeight) * 100}kg`))),
@@ -475,6 +566,12 @@
       ...(others.length ? [el('p', { class: 'answer-note' }, `※ 같은 최대 가치(${opt})를 내는 다른 조합도 있습니다: ${others.map((s) => `{${listNames(s.items)}}`).join(', ')} — 모두 정답입니다.`)] : []),
       el('p', { class: 'answer-note' }, '이 답을 DP가 어떻게 찾는지는 ③에서 한 칸씩, 왜 탐욕법과 다른지는 ⑤에서 확인할 수 있습니다.'),
     );
+  }
+
+  /** 정답을 가렸다가 다시 보이면 막대·숫자가 0부터 다시 자라도록 기억을 지운다. */
+  function resetAnswerAnim() {
+    state.anim.bars = {};
+    state.anim.opt = null;
   }
 
   function kpi(label, value) {
