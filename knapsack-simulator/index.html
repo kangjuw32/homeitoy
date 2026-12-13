@@ -1,0 +1,161 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>1톤 트럭 적재 최적화 — 0/1 냅색 DP 체험 시뮬레이터</title>
+  <link rel="stylesheet" href="css/style.css" />
+</head>
+<body>
+  <header class="page-header">
+    <div class="wrap">
+      <p class="eyebrow">Industry Algorithm Lab 2 · 0/1 Knapsack · Dynamic Programming</p>
+      <h1>1톤 트럭 적재 최적화 시뮬레이터</h1>
+      <p class="lead">물류센터에서 1톤 트럭 한 대로 긴급 배송을 나갑니다. 적재 한도 안에서 <b>운송 수익이 가장 큰 화물 조합</b>은 무엇일까요?
+        직접 골라 본 뒤, 동적 계획법(DP)과 비율 탐욕법의 결과와 비교해 보세요.</p>
+    </div>
+  </header>
+
+  <main class="wrap">
+    <!-- 0. 시나리오 -->
+    <section class="card scenario" aria-labelledby="sec-scenario">
+      <h2 id="sec-scenario">산업 시나리오와 단순화 가정</h2>
+      <div class="scenario-grid">
+        <div><span class="tag">자원 제한</span>트럭 적재 무게 <small>(1단위 = 100kg, 1톤 트럭 = 10단위)</small></div>
+        <div><span class="tag">선택 대상</span>배송 대기 중인 화물</div>
+        <div><span class="tag">최대화할 가치</span>화물별 운송 수익 <small>(만 원)</small></div>
+        <div><span class="tag">0/1 조건</span>화물은 통째로 싣거나(1) 싣지 않음(0) — 나누거나 두 번 실을 수 없음</div>
+      </div>
+      <p class="note">교육용 모델: 실제 물류의 부피·배송 기한·경로·적재 순서 등은 고려하지 않고 <b>무게 한 가지 제한</b>과 <b>화물별 고정 수익</b>만 다룹니다. 모든 수치는 팀이 만든 가상 데이터입니다.</p>
+    </section>
+
+    <!-- 1. 입력 영역 -->
+    <section class="card" aria-labelledby="sec-input">
+      <div class="card-head">
+        <h2 id="sec-input"><span class="num">1</span>입력 — 용량과 화물 설정</h2>
+        <div class="btn-row">
+          <button type="button" class="btn" data-preset="default">기본 예제 (A·B·C)</button>
+          <button type="button" class="btn" data-preset="logistics">물류 시나리오 예제</button>
+          <button type="button" class="btn" data-preset="random">무작위 예제</button>
+        </div>
+      </div>
+
+      <div class="capacity-row">
+        <label for="capacity">전체 용량 W <small>(0~30 정수)</small></label>
+        <input id="capacity" type="text" inputmode="numeric" autocomplete="off" />
+        <span class="hint">허용 범위: 물품 1~10개, 무게 1~30 정수, 가치 0 이상 정수</span>
+      </div>
+
+      <table class="items-table">
+        <thead>
+          <tr><th>번호</th><th>화물 이름</th><th>무게</th><th>가치(수익)</th><th>가치/무게</th><th></th></tr>
+        </thead>
+        <tbody id="items-body"></tbody>
+      </table>
+      <div class="btn-row">
+        <button type="button" class="btn" id="add-item">+ 화물 추가</button>
+      </div>
+      <div id="errors" class="errors" role="alert" aria-live="polite" hidden></div>
+      <div id="reset-notice" class="notice" aria-live="polite" hidden>입력이 바뀌어 이전 실행 결과와 진행 상태를 초기화했습니다.</div>
+    </section>
+
+    <!-- 2. 직접 선택 영역 -->
+    <section class="card" aria-labelledby="sec-pick">
+      <h2 id="sec-pick"><span class="num">2</span>직접 선택 — 내가 생각하는 최선의 조합</h2>
+      <p class="desc">트럭에 실을 화물을 클릭해 보세요. 용량을 넘으면 빨간색으로 표시되며, 그 조합은 유효한 해가 아닙니다.</p>
+      <div id="picker" class="picker"></div>
+      <div id="pick-summary" class="pick-summary"></div>
+      <div class="truck" aria-hidden="true"><div id="truck-fill" class="truck-fill"></div></div>
+    </section>
+
+    <!-- 3·4. 실행 + 시각화 영역 -->
+    <section class="card" aria-labelledby="sec-dp">
+      <div class="card-head">
+        <h2 id="sec-dp"><span class="num">3</span>실행 & DP 표 시각화</h2>
+        <div class="btn-row" id="run-controls">
+          <button type="button" class="btn" id="btn-prev">◀ 이전 단계</button>
+          <button type="button" class="btn primary" id="btn-step">다음 단계 ▶</button>
+          <button type="button" class="btn" id="btn-auto">자동 재생 ▷</button>
+          <select id="speed" aria-label="자동 재생 속도">
+            <option value="900">느리게</option>
+            <option value="450" selected>보통</option>
+            <option value="120">빠르게</option>
+          </select>
+          <button type="button" class="btn primary" id="btn-run">알고리즘 실행 (끝까지) ⏭</button>
+          <button type="button" class="btn danger" id="btn-reset">초기화 ↺</button>
+        </div>
+      </div>
+      <p class="desc"><code>dp[i][w]</code> = 앞의 <b>i</b>개 화물만 고려하고 용량이 <b>w</b>일 때 얻을 수 있는 최대 총가치.
+        각 칸은 <span class="chip ex">제외: dp[i-1][w]</span> 와 <span class="chip in">포함: 가치[i] + dp[i-1][w-무게[i]]</span> 중 큰 값입니다. 두 값이 같으면 <b>제외</b>를 택합니다.</p>
+      <div id="progress" class="progress"></div>
+      <div class="dp-layout">
+        <div class="dp-scroll"><table id="dp-table" class="dp-table"></table></div>
+        <aside id="step-explain" class="step-explain" aria-live="polite"></aside>
+      </div>
+      <div class="legend">
+        <span><i class="sw cur"></i>현재 계산 칸</span>
+        <span><i class="sw ex"></i>제외할 때 참조 칸</span>
+        <span><i class="sw in"></i>포함할 때 참조 칸</span>
+        <span><i class="sw path"></i>역추적 경로(최종)</span>
+        <span><i class="sw init"></i>초기값 0</span>
+      </div>
+    </section>
+
+    <!-- 5. 결과 영역 -->
+    <section class="card" aria-labelledby="sec-result">
+      <h2 id="sec-result"><span class="num">4</span>결과 — 최적 조합과 선택 이유</h2>
+      <div id="result"></div>
+    </section>
+
+    <!-- 6. 비교 영역 -->
+    <section class="card" aria-labelledby="sec-compare">
+      <h2 id="sec-compare"><span class="num">5</span>비교 — 직접 선택 vs 비율 탐욕법 vs 동적 계획법</h2>
+      <div id="compare"></div>
+      <div id="greedy-why" class="why"></div>
+      <div id="greedy-log"></div>
+      <div id="brute"></div>
+    </section>
+
+    <!-- 7. 설명 -->
+    <section class="card guide" aria-labelledby="sec-guide">
+      <h2 id="sec-guide"><span class="num">?</span>처음 배우는 사람을 위한 설명</h2>
+      <details open>
+        <summary>0/1 냅색 문제란?</summary>
+        <p>무게 제한이 있는 가방(트럭)에 물건을 담을 때, <b>각 물건을 담거나(1) 담지 않거나(0)</b> 둘 중 하나만 고를 수 있습니다. 물건을 쪼갤 수 없고 같은 물건을 두 번 담을 수도 없습니다. 입력은 <b>용량 W</b>와 <b>물건별 무게·가치</b>, 출력은 <b>무게 합 ≤ W</b>이면서 <b>가치 합이 최대</b>인 물건 조합입니다.</p>
+      </details>
+      <details>
+        <summary>왜 모든 조합을 다 해보지 않나요?</summary>
+        <p>물건이 n개면 조합은 2<sup>n</sup>개입니다. 10개면 1,024개라 괜찮지만, 50개면 약 1,000조 개라 현실적으로 불가능합니다. 동적 계획법은 "작은 문제의 답"을 표에 저장해 두고 재사용하여 <b>n × W</b>번의 계산으로 답을 구합니다.</p>
+      </details>
+      <details>
+        <summary>DP 표의 한 칸은 어떻게 채우나요?</summary>
+        <p>i번째 화물을 볼 때 선택지는 둘뿐입니다.</p>
+        <ul>
+          <li><b>안 싣는다:</b> 앞의 i-1개로 용량 w를 쓰는 최선 = <code>dp[i-1][w]</code></li>
+          <li><b>싣는다:</b> 이 화물의 가치 + 이 화물 무게만큼 줄어든 용량으로 앞의 i-1개를 쓰는 최선 = <code>가치[i] + dp[i-1][w-무게[i]]</code> (무게가 w보다 크면 불가능)</li>
+        </ul>
+        <p>둘 중 큰 값을 적습니다. "싣는다"에서도 <b>이전 행(i-1)</b>을 보기 때문에 같은 화물이 두 번 들어가지 않습니다.</p>
+      </details>
+      <details>
+        <summary>표에서 어떤 화물을 골랐는지는 어떻게 알아내나요? (역추적)</summary>
+        <p>마지막 칸 <code>dp[n][W]</code>에서 시작해 위로 올라갑니다. <code>dp[i][w]</code>가 바로 위 칸 <code>dp[i-1][w]</code>와 같으면 i번째 화물 없이도 같은 값을 얻을 수 있으므로 <b>제외</b>, 다르면 i번째 화물을 실어야만 나오는 값이므로 <b>포함</b>하고 용량을 그 무게만큼 줄입니다.</p>
+      </details>
+      <details>
+        <summary>가치/무게 비율이 높은 것부터 실으면 안 되나요? (탐욕법의 한계)</summary>
+        <p>직관적이지만 항상 최적은 아닙니다. 기본 예제(용량 10)에서 비율 1위 A(5.0)를 먼저 실으면 남은 용량 4에는 B·C(무게 5)가 들어가지 않아 30에 그칩니다. 반면 B+C는 용량 10을 꽉 채워 48입니다. <b>화물을 쪼갤 수 없기 때문에</b> 남는 용량이 낭비될 수 있고, 그래서 "지금 당장 좋아 보이는 선택"이 전체 최적을 막을 수 있습니다. (화물을 쪼갤 수 있는 분할 냅색에서는 비율 탐욕법이 최적입니다.)</p>
+      </details>
+      <details>
+        <summary>이 방법의 한계는?</summary>
+        <p>DP 표는 시간과 공간이 모두 <b>O(n·W)</b>입니다. 용량을 kg 단위로 아주 크게(예: 1,000,000) 잡으면 표가 지나치게 커집니다. 또한 실제 물류의 부피, 배송 기한, 경로, 여러 대의 차량 같은 제약은 반영하지 않은 교육용 모델입니다.</p>
+      </details>
+    </section>
+  </main>
+
+  <footer class="wrap footer">
+    <p>문제해결형 프로그래밍 · 기말 산학연계 팀 프로젝트 · HTML/CSS/JavaScript만으로 동작 (서버·설치 불필요)</p>
+  </footer>
+
+  <script src="js/knapsack.js"></script>
+  <script src="js/app.js"></script>
+</body>
+</html>

@@ -1,0 +1,7 @@
+{
+  "projectTitle": "물류 화물 적재 최적화를 위한 0/1 냅색 문제 체험형 시뮬레이터 개발",
+  "teamName": "(팀 이름)",
+  "members": "(팀장) 홍길동 20XXXXXX · 팀원 김OO 20XXXXXX",
+  "advisor": "성낙준",
+  "simulatorUrl": "dist/knapsack-simulator.html (단일 HTML 파일, 더블클릭으로 실행)"
+}

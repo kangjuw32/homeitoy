@@ -1,0 +1,550 @@
+/**
+ * app.js — 시뮬레이터 UI 계층
+ * 알고리즘은 knapsack.js(window.Knapsack)에만 있고, 이 파일은 상태 관리와 화면 렌더링만 담당한다.
+ * 보안: 사용자 입력(화물 이름 등)은 innerHTML에 넣지 않고 항상 textContent로 출력한다.
+ */
+(function () {
+  'use strict';
+  const K = window.Knapsack;
+  const $ = (id) => document.getElementById(id);
+
+  // ---------------------------------------------------------------------------
+  // DOM 헬퍼: el('td', {class: 'x'}, '텍스트', childNode, ...)
+  // ---------------------------------------------------------------------------
+  function el(tag, attrs, ...children) {
+    const node = document.createElement(tag);
+    for (const [key, val] of Object.entries(attrs || {})) {
+      if (val === undefined || val === null || val === false) continue;
+      if (key === 'class') node.className = val;
+      else if (key.startsWith('on')) node.addEventListener(key.slice(2), val);
+      else node.setAttribute(key, val === true ? '' : String(val));
+    }
+    for (const child of children.flat()) {
+      if (child === null || child === undefined || child === false) continue;
+      node.append(child instanceof Node ? child : document.createTextNode(String(child)));
+    }
+    return node;
+  }
+  const fmtRatio = (r) => (Number.isFinite(r) ? r.toFixed(2) : '-');
+  const listNames = (items) => (items.length ? items.map((it) => it.name).join(', ') : '선택 없음');
+
+  // ---------------------------------------------------------------------------
+  // 예제 데이터
+  // ---------------------------------------------------------------------------
+  const PRESETS = {
+    default: () => ({ capacity: String(K.DEFAULT_EXAMPLE.capacity), items: K.DEFAULT_EXAMPLE.items.map((it) => ({ ...it })) }),
+    logistics: () => ({
+      capacity: '10',
+      items: [
+        { name: '냉장 의약품', weight: 2, value: 13 },
+        { name: '반도체 부품', weight: 4, value: 24 },
+        { name: '대형 가전', weight: 6, value: 33 },
+        { name: '생활용품', weight: 3, value: 12 },
+        { name: '식자재', weight: 7, value: 28 },
+        { name: '사무용품', weight: 1, value: 3 },
+      ],
+    }),
+    random: () => {
+      const r = (lo, hi) => lo + Math.floor(Math.random() * (hi - lo + 1));
+      const n = r(4, 7);
+      const cargo = ['가전', '의류', '식품', '도서', '부품', '가구', '화장품', '의약품', '완구', '공구'];
+      return {
+        capacity: String(r(8, 20)),
+        items: Array.from({ length: n }, (_, i) => ({ name: cargo[i], weight: r(1, 9), value: r(3, 40) })),
+      };
+    },
+  };
+
+  // ---------------------------------------------------------------------------
+  // 상태
+  // ---------------------------------------------------------------------------
+  let nextId = 1;
+  const state = {
+    rawCapacity: '',
+    rawItems: [], // { id, name, weight, value } — 문자열 그대로 보관
+    picks: new Set(), // 사용자가 직접 고른 화물 id
+    problem: null, // 검증된 문제 { capacity, items }
+    errors: [],
+    solution: null, // K.solveDp 결과
+    greedy: null, // K.solveGreedy 결과
+    stepIndex: 0, // 완료된 계산 단계 수 (0 ~ steps.length)
+    autoTimer: null,
+  };
+
+  const isDone = () => state.solution !== null && state.stepIndex >= state.solution.steps.length;
+
+  // ---------------------------------------------------------------------------
+  // 상태 변경
+  // ---------------------------------------------------------------------------
+
+  /** 입력값으로부터 문제를 다시 검증하고, 실행 결과/진행 상태를 초기화한다. */
+  function onInputChanged({ notify = true } = {}) {
+    const hadProgress = state.stepIndex > 0;
+    stopAuto();
+    const res = K.validateProblem({
+      capacity: state.rawCapacity,
+      items: state.rawItems.map(({ name, weight, value }) => ({ name, weight, value })),
+    });
+    state.errors = res.errors;
+    state.problem = res.problem;
+    state.solution = res.ok ? K.solveDp(res.problem) : null;
+    state.greedy = res.ok ? K.solveGreedy(res.problem) : null;
+    state.stepIndex = 0;
+    $('reset-notice').hidden = !(notify && hadProgress);
+    renderAllExceptInputs();
+  }
+
+  function loadPreset(key) {
+    const preset = PRESETS[key]();
+    state.rawCapacity = preset.capacity;
+    state.rawItems = preset.items.map((it) => ({ id: nextId++, name: it.name, weight: String(it.weight), value: String(it.value) }));
+    state.picks.clear();
+    renderInputs();
+    onInputChanged({ notify: false });
+  }
+
+  function addItem() {
+    if (state.rawItems.length >= K.LIMITS.MAX_ITEMS) return;
+    const used = new Set(state.rawItems.map((it) => it.name));
+    let label = '';
+    for (let c = 65; c < 91 && !label; c++) if (!used.has(String.fromCharCode(c))) label = String.fromCharCode(c);
+    state.rawItems.push({ id: nextId++, name: label || `화물${state.rawItems.length + 1}`, weight: '1', value: '1' });
+    renderInputs();
+    onInputChanged();
+  }
+
+  function removeItem(id) {
+    state.rawItems = state.rawItems.filter((it) => it.id !== id);
+    state.picks.delete(id);
+    renderInputs();
+    onInputChanged();
+  }
+
+  function togglePick(id) {
+    if (state.picks.has(id)) state.picks.delete(id);
+    else state.picks.add(id);
+    renderPicker();
+    renderCompare();
+  }
+
+  // 실행 제어 ------------------------------------------------------------------
+  function step(delta) {
+    if (!state.solution) return;
+    const total = state.solution.steps.length;
+    state.stepIndex = Math.min(total, Math.max(0, state.stepIndex + delta));
+    if (isDone()) stopAuto();
+    renderRun();
+  }
+  function runToEnd() {
+    if (!state.solution) return;
+    stopAuto();
+    state.stepIndex = state.solution.steps.length;
+    renderRun();
+  }
+  function resetRun() {
+    stopAuto();
+    state.stepIndex = 0;
+    renderRun();
+  }
+  function toggleAuto() {
+    if (state.autoTimer) return stopAuto();
+    if (!state.solution || isDone()) return;
+    const tick = () => {
+      step(1);
+      if (!isDone()) state.autoTimer = setTimeout(tick, Number($('speed').value));
+    };
+    state.autoTimer = setTimeout(tick, 0);
+    renderControls();
+  }
+  function stopAuto() {
+    if (state.autoTimer) clearTimeout(state.autoTimer);
+    state.autoTimer = null;
+    renderControls();
+  }
+
+  // ---------------------------------------------------------------------------
+  // 렌더링: 입력 영역 (구조가 바뀔 때만 다시 그려서 입력 포커스를 유지)
+  // ---------------------------------------------------------------------------
+  function fieldError(raw, min, max) {
+    return !K.parseIntegerInRange(raw, '', min, max).ok;
+  }
+
+  function renderInputs() {
+    const cap = $('capacity');
+    cap.value = state.rawCapacity;
+    const body = $('items-body');
+    body.replaceChildren(
+      ...state.rawItems.map((it, idx) => {
+        const bind = (field) => (e) => {
+          it[field] = e.target.value;
+          refreshFieldStates();
+          onInputChanged();
+        };
+        return el('tr', { 'data-id': it.id },
+          el('td', {}, idx + 1),
+          el('td', {}, el('input', { type: 'text', class: 'name', value: it.name, maxlength: 20, 'aria-label': `${idx + 1}번 화물 이름`, oninput: bind('name') })),
+          el('td', {}, el('input', { type: 'text', inputmode: 'numeric', value: it.weight, 'data-field': 'weight', 'aria-label': `${idx + 1}번 화물 무게`, oninput: bind('weight') })),
+          el('td', {}, el('input', { type: 'text', inputmode: 'numeric', value: it.value, 'data-field': 'value', 'aria-label': `${idx + 1}번 화물 가치`, oninput: bind('value') })),
+          el('td', { class: 'ratio', 'data-field': 'ratio' }, ''),
+          el('td', {}, el('button', { type: 'button', class: 'btn icon danger', title: '삭제', 'aria-label': `${idx + 1}번 화물 삭제`, disabled: state.rawItems.length <= 1, onclick: () => removeItem(it.id) }, '삭제')),
+        );
+      }),
+    );
+    $('add-item').disabled = state.rawItems.length >= K.LIMITS.MAX_ITEMS;
+    refreshFieldStates();
+  }
+
+  /** 각 입력칸의 오류 표시와 비율 열을 갱신한다(포커스 유지). */
+  function refreshFieldStates() {
+    const L = K.LIMITS;
+    $('capacity').setAttribute('aria-invalid', fieldError(state.rawCapacity, L.MIN_CAPACITY, L.MAX_CAPACITY));
+    for (const it of state.rawItems) {
+      const row = document.querySelector(`tr[data-id="${it.id}"]`);
+      if (!row) continue;
+      const wBad = fieldError(it.weight, L.MIN_WEIGHT, L.MAX_WEIGHT);
+      const vBad = fieldError(it.value, L.MIN_VALUE, L.MAX_VALUE);
+      row.querySelector('[data-field=weight]').setAttribute('aria-invalid', wBad);
+      row.querySelector('[data-field=value]').setAttribute('aria-invalid', vBad);
+      row.querySelector('input.name').setAttribute('aria-invalid', it.name.trim() === '');
+      row.querySelector('td[data-field=ratio]').textContent = wBad || vBad ? '-' : fmtRatio(Number(it.value) / Number(it.weight));
+    }
+  }
+
+  // ---------------------------------------------------------------------------
+  // 렌더링: 나머지 영역
+  // ---------------------------------------------------------------------------
+  function renderAllExceptInputs() {
+    renderErrors();
+    renderPicker();
+    renderRun();
+  }
+
+  function renderErrors() {
+    const box = $('errors');
+    box.hidden = state.errors.length === 0;
+    box.replaceChildren(
+      el('b', {}, '입력을 확인해 주세요. 올바른 값을 넣으면 바로 다시 계산합니다.'),
+      el('ul', {}, state.errors.map((msg) => el('li', {}, msg))),
+    );
+  }
+
+  function userSelection() {
+    if (!state.problem) return null;
+    const indices = state.rawItems.map((it, idx) => (state.picks.has(it.id) ? idx : -1)).filter((i) => i >= 0);
+    return K.evaluateSelection(state.problem.items, indices, state.problem.capacity);
+  }
+
+  function renderPicker() {
+    const picker = $('picker');
+    const summary = $('pick-summary');
+    const fill = $('truck-fill');
+    if (!state.problem) {
+      picker.replaceChildren(el('div', { class: 'placeholder' }, '입력 오류를 먼저 해결하면 화물을 고를 수 있습니다.'));
+      summary.replaceChildren();
+      fill.style.width = '0';
+      return;
+    }
+    picker.replaceChildren(
+      ...state.rawItems.map((it, idx) => {
+        const item = state.problem.items[idx];
+        return el('button', { type: 'button', class: 'pick', 'aria-pressed': state.picks.has(it.id), onclick: () => togglePick(it.id) },
+          el('b', {}, `${state.picks.has(it.id) ? '✔ ' : ''}${item.name}`),
+          el('span', {}, `무게 ${item.weight} · 가치 ${item.value}`));
+      }),
+    );
+    const sel = userSelection();
+    const cap = state.problem.capacity;
+    const remain = cap - sel.totalWeight;
+    summary.replaceChildren(
+      el('div', { class: 'stat' }, '총무게 ', el('b', {}, sel.totalWeight), ` / ${cap}`),
+      el('div', { class: 'stat' }, '총가치 ', el('b', {}, sel.totalValue)),
+      el('div', { class: 'stat' }, '남은 용량 ', el('b', {}, remain)),
+      sel.feasible
+        ? el('div', { class: 'valid' }, '✔ 용량 이내 — 유효한 조합')
+        : el('div', { class: 'over' }, `✖ 용량 ${-remain} 초과 — 유효하지 않은 조합 (트럭에 실을 수 없음)`),
+    );
+    fill.style.width = cap === 0 ? (sel.totalWeight > 0 ? '100%' : '0') : `${Math.min(100, (sel.totalWeight / cap) * 100)}%`;
+    fill.classList.toggle('over', !sel.feasible);
+  }
+
+  function renderControls() {
+    const has = state.solution !== null;
+    const total = has ? state.solution.steps.length : 0;
+    $('btn-prev').disabled = !has || state.stepIndex === 0 || !!state.autoTimer;
+    $('btn-step').disabled = !has || isDone() || !!state.autoTimer;
+    $('btn-run').disabled = !has || isDone();
+    $('btn-auto').disabled = !has || (isDone() && !state.autoTimer) || total === 0;
+    $('btn-auto').textContent = state.autoTimer ? '일시정지 ❚❚' : '자동 재생 ▷';
+    $('btn-reset').disabled = !has || (state.stepIndex === 0 && !state.autoTimer);
+  }
+
+  function renderRun() {
+    renderControls();
+    renderProgress();
+    renderDpTable();
+    renderStepExplain();
+    renderResult();
+    renderCompare();
+  }
+
+  function renderProgress() {
+    const box = $('progress');
+    if (!state.solution) return box.replaceChildren('입력이 올바르지 않아 실행할 수 없습니다.');
+    const total = state.solution.steps.length;
+    if (total === 0) {
+      return box.replaceChildren('용량이 0이므로 계산할 칸이 없습니다. 모든 칸이 초기값 0이며 최대 총가치는 0입니다.');
+    }
+    box.replaceChildren(`진행: ${state.stepIndex} / ${total} 칸 계산 완료`, isDone() ? ' — 계산 완료! 오렌지 테두리는 역추적 경로입니다.' : '');
+  }
+
+  /** 현재 단계(방금 계산한 칸) 정보. 아직 시작 전이면 null */
+  function currentStep() {
+    if (!state.solution || state.stepIndex === 0) return null;
+    return state.solution.steps[state.stepIndex - 1];
+  }
+
+  function renderDpTable() {
+    const table = $('dp-table');
+    if (!state.solution) return table.replaceChildren();
+    const { items, capacity } = state.problem;
+    const { table: dp, trace } = state.solution;
+    const cur = currentStep();
+    const done = isDone();
+
+    // 각 칸의 계산 완료 여부: (i,w) 단계 번호 = (i-1)*W + (w-1)
+    const computed = (i, w) => i === 0 || w === 0 || (i - 1) * capacity + (w - 1) < state.stepIndex;
+    const pathCells = new Set();
+    const takenRows = new Set();
+    if (done) {
+      for (const t of trace) {
+        pathCells.add(`${t.i},${t.w}`);
+        if (t.taken) takenRows.add(t.i);
+      }
+      pathCells.add(`0,${trace.length ? trace[trace.length - 1].nextW : capacity}`);
+    }
+
+    const head = el('tr', {}, el('th', { class: 'row-head' }, 'i↓ w→'), Array.from({ length: capacity + 1 }, (_, w) => el('th', {}, w)));
+    const rows = [];
+    for (let i = 0; i <= items.length; i++) {
+      const label = i === 0
+        ? el('th', { class: 'row-head' }, 'i=0', el('small', {}, '물품 없음'))
+        : el('th', { class: 'row-head' }, `i=${i} ${items[i - 1].name}`, el('small', {}, `무게 ${items[i - 1].weight} · 가치 ${items[i - 1].value}`));
+      const cells = [];
+      for (let w = 0; w <= capacity; w++) {
+        const classes = [];
+        const isInit = i === 0 || w === 0;
+        const isComputed = computed(i, w);
+        if (isInit) classes.push('init');
+        if (!isComputed) classes.push('pending');
+        if (cur && !done) {
+          if (cur.i === i && cur.w === w) classes.push('cur');
+          else if (cur.excludeRef.i === i && cur.excludeRef.w === w) classes.push('ex');
+          else if (cur.includeRef && cur.includeRef.i === i && cur.includeRef.w === w) classes.push('in');
+        }
+        if (done && pathCells.has(`${i},${w}`)) classes.push('path');
+        if (done && i === items.length && w === capacity) classes.push('final');
+        cells.push(el('td', { class: classes.join(' '), title: `dp[${i}][${w}]` }, isComputed ? dp[i][w] : '·'));
+      }
+      rows.push(el('tr', { class: done && takenRows.has(i) ? 'taken' : '' }, label, cells));
+    }
+    table.replaceChildren(el('thead', {}, head), el('tbody', {}, rows));
+
+    // 현재 칸이 보이도록 스크롤
+    const curCell = table.querySelector('td.cur');
+    if (curCell) curCell.scrollIntoView({ block: 'nearest', inline: 'nearest' });
+  }
+
+  function renderStepExplain() {
+    const box = $('step-explain');
+    if (!state.solution) return box.replaceChildren(el('div', { class: 'placeholder' }, '입력을 고치면 단계별 설명이 표시됩니다.'));
+    const s = currentStep();
+    if (!s) {
+      return box.replaceChildren(
+        el('h3', {}, '시작 전'),
+        el('p', { class: 'line' }, '회색 칸은 초기값입니다. 화물이 하나도 없거나(i=0) 용량이 0이면(w=0) 얻을 수 있는 가치는 0입니다.'),
+        el('p', { class: 'line' }, state.solution.steps.length ? '「다음 단계 ▶」를 눌러 dp[1][1]부터 한 칸씩 채워 보세요.' : '용량이 0이라 채울 칸이 없습니다. 결과는 바로 아래에서 확인하세요.'),
+      );
+    }
+    const { item, i, w } = s;
+    const lines = [
+      el('h3', {}, `단계 ${state.stepIndex}: dp[${i}][${w}] 계산`),
+      el('p', { class: 'line' }, `현재 화물: i=${i} `, el('b', {}, item.name), ` (무게 ${item.weight}, 가치 ${item.value}) · 현재 용량 w=${w}`),
+      el('p', { class: 'line' }, el('span', { class: 'chip ex' }, '① 제외'), ` ${item.name}을(를) 싣지 않으면 dp[${i - 1}][${w}] = `, el('b', {}, s.excludeValue)),
+    ];
+    if (s.fits) {
+      lines.push(el('p', { class: 'line' }, el('span', { class: 'chip in' }, '② 포함'),
+        ` 가치 ${item.value} + dp[${i - 1}][${w} - ${item.weight}] = ${item.value} + ${s.includeValue - item.value} = `, el('b', {}, s.includeValue)));
+    } else {
+      lines.push(el('p', { class: 'line' }, el('span', { class: 'chip in' }, '② 포함'),
+        ` 불가능 — ${item.name}의 무게 ${item.weight}이(가) 현재 용량 ${w}보다 커서 트럭에 들어가지 않습니다.`));
+    }
+    let verdictText;
+    if (!s.fits) verdictText = `→ 들어가지 않으므로 제외: dp[${i}][${w}] = ${s.result}`;
+    else if (s.decision === 'include') verdictText = `→ max(${s.excludeValue}, ${s.includeValue}) = ${s.result} · 포함이 더 이득이므로 ${item.name}을(를) 싣습니다.`;
+    else if (s.includeValue === s.excludeValue) verdictText = `→ 두 값이 ${s.result}(으)로 같으므로 규칙에 따라 제외를 택합니다.`;
+    else verdictText = `→ max(${s.excludeValue}, ${s.includeValue}) = ${s.result} · 싣지 않는 편이 더 이득이므로 제외합니다.`;
+    lines.push(el('div', { class: `verdict ${s.decision}` }, verdictText));
+    box.replaceChildren(...lines);
+  }
+
+  function renderResult() {
+    const box = $('result');
+    if (!state.solution) return box.replaceChildren(el('div', { class: 'placeholder' }, '입력 오류를 해결하면 결과를 볼 수 있습니다.'));
+    if (!isDone()) {
+      return box.replaceChildren(el('div', { class: 'placeholder' }, 'DP 표를 끝까지 계산하면 최적 조합과 선택 이유가 표시됩니다. 「알고리즘 실행 (끝까지)」를 눌러도 됩니다.'));
+    }
+    const { selection, trace, optimalValue } = state.solution;
+    const { capacity, items } = state.problem;
+    const traceList = trace.map((t) => el('li', {},
+      `i=${t.i} ${t.item.name}, 남은 용량 ${t.w}: dp[${t.i}][${t.w}] = ${t.current} `,
+      t.taken
+        ? el('span', { class: 'take' }, `≠ dp[${t.i - 1}][${t.w}] = ${t.above} → 포함 (이 화물이 있어야만 ${t.current}을(를) 만들 수 있음), 남은 용량 ${t.w} - ${t.item.weight} = ${t.nextW}`)
+        : `= dp[${t.i - 1}][${t.w}] = ${t.above} → 제외 (이 화물 없이도 같은 가치)`));
+    box.replaceChildren(
+      el('div', { class: 'result-grid' },
+        kpi('최종 선택 화물', listNames(selection.items)),
+        kpi('총무게', `${selection.totalWeight} / ${capacity}`),
+        kpi('최대 총가치 dp[n][W]', optimalValue),
+        kpi('검증', selection.totalValue === optimalValue && selection.feasible ? '✔ 가치 일치 · 용량 이내' : '✖ 불일치')),
+      el('p', {}, el('b', {}, '선택 이유 (역추적): '), `dp[${items.length}][${capacity}]에서 출발해 위쪽 행으로 올라가며 값이 바뀐 행의 화물을 고릅니다.`),
+      el('ol', { class: 'trace' }, traceList),
+    );
+  }
+
+  function kpi(label, value) {
+    return el('div', { class: 'kpi' }, el('div', { class: 'label' }, label), el('div', { class: 'value' }, value));
+  }
+
+  function renderCompare() {
+    const box = $('compare');
+    const why = $('greedy-why');
+    const log = $('greedy-log');
+    const brute = $('brute');
+    if (!state.problem) {
+      box.replaceChildren(el('div', { class: 'placeholder' }, '입력 오류를 해결하면 비교 결과가 표시됩니다.'));
+      return [why, log, brute].forEach((n) => n.replaceChildren());
+    }
+    const done = isDone();
+    const opt = state.solution.optimalValue;
+    const user = userSelection();
+    const greedy = state.greedy.selection;
+    const dpSel = state.solution.selection;
+
+    const statusBadge = (sel) => {
+      if (!sel.feasible) return el('span', { class: 'badge bad' }, '용량 초과 (무효)');
+      if (!done) return el('span', { class: 'badge ok' }, '유효');
+      if (sel.totalValue === opt) return el('span', { class: 'badge ok' }, '최적 ✔');
+      return el('span', { class: 'badge warn' }, `최적보다 ${opt - sel.totalValue} 낮음`);
+    };
+    const row = (label, sel, extra) => el('tr', {},
+      el('th', {}, label),
+      el('td', {}, listNames(sel.items)),
+      el('td', { class: 'cell-num' }, `${sel.totalWeight} / ${state.problem.capacity}`),
+      el('td', { class: 'cell-num' }, sel.totalValue),
+      el('td', {}, statusBadge(sel), extra ? el('div', {}, el('small', {}, extra)) : null));
+
+    const rows = [
+      row('내 선택', user, user.indices.length === 0 ? '아직 고른 화물이 없습니다.' : null),
+      row('비율 탐욕법', greedy, '가치/무게 비율이 높은 순서로, 들어가면 싣는 방법 (최적 보장 X)'),
+      done
+        ? row('동적 계획법(DP)', dpSel, '용량 제한 안에서 최대 총가치를 보장')
+        : el('tr', {}, el('th', {}, '동적 계획법(DP)'), el('td', { colspan: 4 }, el('span', { class: 'placeholder' }, '먼저 직접 골라 보고, DP 표를 끝까지 계산하면 공개됩니다.'))),
+    ];
+    box.replaceChildren(el('table', { class: 'compare-table' },
+      el('thead', {}, el('tr', {}, ['방법', '선택 화물', '총무게', '총가치', '판정'].map((h) => el('th', {}, h)))),
+      el('tbody', {}, rows)));
+
+    // 탐욕법 진행 기록
+    const g = state.greedy;
+    log.replaceChildren(
+      el('p', {}, el('b', {}, '탐욕법 진행 과정 '), el('small', {}, '(비율 내림차순, 비율이 같으면 입력 순서)')),
+      el('table', { class: 'mini-table' },
+        el('thead', {}, el('tr', {}, ['순서', '화물', '무게', '가치', '가치/무게', '남은 용량', '판단'].map((h) => el('th', {}, h)))),
+        el('tbody', {}, g.log.map((e, k) => el('tr', { class: e.taken ? 'hl' : 'off' },
+          el('td', {}, k + 1), el('td', {}, e.item.name), el('td', {}, e.item.weight), el('td', {}, e.item.value),
+          el('td', {}, fmtRatio(e.ratio)), el('td', {}, `${e.remainingBefore} → ${e.remainingAfter}`),
+          el('td', {}, e.taken ? '싣기' : `건너뜀 (무게 ${e.item.weight} > 남은 ${e.remainingBefore})`))))),
+    );
+
+    // 차이 설명
+    if (!done) {
+      why.replaceChildren(el('p', {}, '💡 탐욕법 결과와 내 선택을 먼저 비교해 보세요. DP를 끝까지 실행하면 어느 쪽이 최적인지, 왜 차이가 나는지 설명합니다.'));
+    } else {
+      why.replaceChildren(...explainGreedyGap(g, dpSel, state.problem.capacity), ...explainUser(user, opt));
+    }
+
+    // 완전탐색 검증 (선택 기능)
+    if (!done) return brute.replaceChildren();
+    const bf = K.solveBruteForce(state.problem);
+    const match = bf.bestValue === opt;
+    const shown = bf.all.filter((s) => s.feasible).sort((a, b) => b.totalValue - a.totalValue).slice(0, 15);
+    brute.replaceChildren(el('details', {},
+      el('summary', {}, `완전탐색 검증: 2^${state.problem.items.length} = ${bf.total}가지 조합 중 유효 ${bf.feasibleCount}가지, 최댓값 ${bf.bestValue} → DP와 `,
+        el('span', { class: `badge ${match ? 'ok' : 'bad'}` }, match ? '일치 ✔' : '불일치 ✖'),
+        bf.bestSelections.length > 1 ? ` (최적 조합 ${bf.bestSelections.length}개 — 조합이 달라도 가치가 같으면 모두 정답)` : ''),
+      el('table', { class: 'mini-table' },
+        el('thead', {}, el('tr', {}, ['조합', '총무게', '총가치'].map((h) => el('th', {}, h)))),
+        el('tbody', {}, shown.map((s) => el('tr', { class: s.totalValue === bf.bestValue ? 'hl' : '' },
+          el('td', {}, `{${listNames(s.items)}}`), el('td', {}, s.totalWeight), el('td', {}, s.totalValue))))),
+      el('small', {}, `유효한 조합 중 가치 상위 ${shown.length}개만 표시`)));
+  }
+
+  /** 탐욕법과 DP 결과가 다른 이유를 입력에 맞게 생성한다. */
+  function explainGreedyGap(g, dpSel, capacity) {
+    const gs = g.selection;
+    if (gs.totalValue === dpSel.totalValue) {
+      return [el('p', {}, el('b', {}, '이번 입력에서는 탐욕법도 최적값과 같습니다. '),
+        '하지만 우연일 뿐 항상 그렇지는 않습니다. 「기본 예제」(용량 10)에서는 탐욕법이 30, DP가 48로 차이가 납니다.')];
+    }
+    const first = g.log.find((e) => e.taken);
+    const skipped = g.log.filter((e) => !e.taken);
+    const onlyGreedy = gs.items.filter((it) => !dpSel.items.includes(it));
+    const onlyDp = dpSel.items.filter((it) => !gs.items.includes(it));
+    const out = [
+      el('p', {}, el('b', {}, `왜 탐욕법(${gs.totalValue})이 DP(${dpSel.totalValue})보다 ${dpSel.totalValue - gs.totalValue} 낮을까요?`)),
+      el('p', {}, `탐욕법은 비율이 가장 높은 ${first ? `${first.item.name}(${fmtRatio(first.ratio)})` : '화물'}부터 실었고, 최종적으로 {${listNames(gs.items)}}을(를) 실어 용량 ${gs.totalWeight}/${capacity}를 썼습니다. `
+        + `남은 용량 ${capacity - gs.totalWeight}에는 ${skipped.length ? `${skipped.map((e) => e.item.name).join(', ')}이(가) 들어가지 않아` : '더 실을 화물이 없어'} 그대로 비게 되었습니다.`),
+      el('p', {}, `반면 DP는 {${listNames(dpSel.items)}}을(를) 골라 용량 ${dpSel.totalWeight}/${capacity}를 쓰고 ${dpSel.totalValue}을(를) 얻었습니다. `
+        + (onlyGreedy.length ? `탐욕법이 먼저 고른 ${listNames(onlyGreedy)}이(가) 자리를 차지해 ${listNames(onlyDp)}을(를) 함께 실을 수 없었던 것이 차이의 원인입니다.` : '')),
+      el('p', {}, '화물은 쪼갤 수 없으므로(0/1 조건) "단위 무게당 가치가 높은 것"을 먼저 고르는 것이 남는 용량을 낭비하게 만들 수 있습니다. DP는 모든 용량 w에 대해 "싣는 경우/싣지 않는 경우"를 빠짐없이 비교하므로 이런 함정에 빠지지 않습니다.'),
+    ];
+    return out;
+  }
+
+  function explainUser(user, opt) {
+    if (user.indices.length === 0) return [];
+    if (!user.feasible) return [el('p', {}, `📦 내 선택은 용량을 ${user.totalWeight - state.problem.capacity}만큼 초과해 실제로는 트럭에 실을 수 없는 조합입니다.`)];
+    if (user.totalValue === opt) return [el('p', {}, '🎉 내 선택도 최적값에 도달했습니다! (DP와 조합이 달라도 총가치가 같다면 똑같이 최적입니다.)')];
+    return [el('p', {}, `📦 내 선택(${user.totalValue})은 최적값(${opt})보다 ${opt - user.totalValue} 낮습니다. DP 결과와 어떤 화물이 다른지 비교해 보세요.`)];
+  }
+
+  // ---------------------------------------------------------------------------
+  // 이벤트 연결 및 초기화
+  // ---------------------------------------------------------------------------
+  function bindEvents() {
+    $('capacity').addEventListener('input', (e) => {
+      state.rawCapacity = e.target.value;
+      refreshFieldStates();
+      onInputChanged();
+    });
+    $('add-item').addEventListener('click', addItem);
+    document.querySelectorAll('[data-preset]').forEach((btn) => btn.addEventListener('click', () => loadPreset(btn.dataset.preset)));
+    $('btn-step').addEventListener('click', () => step(1));
+    $('btn-prev').addEventListener('click', () => step(-1));
+    $('btn-run').addEventListener('click', runToEnd);
+    $('btn-reset').addEventListener('click', resetRun);
+    $('btn-auto').addEventListener('click', toggleAuto);
+  }
+
+  function init() {
+    if (!K) {
+      document.body.prepend(el('div', { class: 'errors' }, 'knapsack.js를 불러오지 못했습니다. index.html과 js 폴더가 같은 위치에 있는지 확인하세요.'));
+      return;
+    }
+    bindEvents();
+    loadPreset('default'); // 기본 예제가 설정된 초기 화면
+  }
+
+  window.addEventListener('error', (e) => console.error('[시뮬레이터 오류]', e.message));
+  init();
+})();

@@ -1,0 +1,149 @@
+/**
+ * e2e.test.js — 브라우저(Playwright/Chromium)에서 시뮬레이터 화면 동작을 검증한다.
+ * 실행: node tests/e2e.test.js [--shots]   (--shots: docs/img 에 보고서용 스크린샷 저장)
+ */
+'use strict';
+const { chromium } = require('playwright');
+const path = require('node:path');
+const assert = require('node:assert/strict');
+
+const PAGE = 'file://' + path.join(__dirname, '..', process.env.PAGE || 'index.html');
+const SHOTS = process.argv.includes('--shots');
+const IMG = path.join(__dirname, '..', 'docs', 'img');
+
+(async () => {
+  const browser = await chromium.launch();
+  const page = await browser.newPage({ viewport: { width: 1280, height: 900 } });
+  const jsErrors = [];
+  page.on('pageerror', (e) => jsErrors.push(e.message));
+  await page.goto(PAGE);
+  let pass = 0;
+  const check = async (name, fn) => { await fn(); pass++; console.log('  ✔', name); };
+  const text = (sel) => page.locator(sel).innerText();
+  const setCap = async (v) => { await page.fill('#capacity', String(v)); };
+  const runAll = async () => { if (await page.isEnabled('#btn-run')) await page.click('#btn-run'); };
+
+  await check('초기 화면에 기본 예제(A,B,C / 용량 10) 로드', async () => {
+    assert.equal(await page.inputValue('#capacity'), '10');
+    assert.equal(await page.locator('#items-body tr').count(), 3);
+  });
+
+  await check('한 단계 진행 시 현재 칸·참조 칸 강조와 설명 표시', async () => {
+    for (let k = 0; k < 6; k++) await page.click('#btn-step'); // dp[1][6]
+    assert.equal(await page.locator('#dp-table td.cur').getAttribute('title'), 'dp[1][6]');
+    assert.equal(await page.locator('#dp-table td.ex').count(), 1);
+    assert.equal(await page.locator('#dp-table td.in').count(), 1);
+    assert.match(await text('#step-explain'), /포함이 더 이득/);
+    if (SHOTS) await page.locator('section:has(#sec-dp)').screenshot({ path: path.join(IMG, 'dp-step.png') });
+  });
+
+  await check('물품이 들어가지 않을 때 이유 설명', async () => {
+    await page.click('#btn-prev'); // dp[1][5]
+    assert.match(await text('#step-explain'), /무게 6이\(가\) 현재 용량 5보다 커서/);
+  });
+
+  const required = [
+    { cap: 10, items: 'B, C', w: '10 / 10', v: '48' },
+    { cap: 4, items: '선택 없음', w: '0 / 4', v: '0' },
+    { cap: 16, items: 'A, B, C', w: '16 / 16', v: '78' },
+    { cap: 0, items: '선택 없음', w: '0 / 0', v: '0' },
+  ];
+  for (const t of required) {
+    await check(`필수 테스트 용량 ${t.cap} → ${t.items}, 무게 ${t.w}, 가치 ${t.v}`, async () => {
+      await setCap(t.cap);
+      await runAll();
+      const kpis = await page.locator('#result .kpi .value').allInnerTexts();
+      assert.deepEqual(kpis.slice(0, 3), [t.items, t.w, t.v]);
+      assert.match(kpis[3], /✔/);
+      assert.match(await text('#brute summary'), /일치 ✔/);
+    });
+  }
+
+  await check('용량 10: 탐욕법 A/30, 차이 설명 표시', async () => {
+    await setCap(10);
+    await runAll();
+    const greedyRow = await page.locator('.compare-table tbody tr').nth(1).innerText();
+    assert.match(greedyRow, /A\s+6 \/ 10\s*30/);
+    assert.match(await text('#greedy-why'), /왜 탐욕법\(30\)이 DP\(48\)보다 18 낮을까요/);
+  });
+
+  await check('직접 선택: A+B 는 용량 초과(무효), B+C 는 최적', async () => {
+    const picks = page.locator('#picker .pick');
+    await picks.nth(0).click(); await picks.nth(1).click();
+    assert.match(await text('#pick-summary'), /용량 1 초과/);
+    assert.match(await page.locator('.compare-table tbody tr').nth(0).innerText(), /용량 초과/);
+    if (SHOTS) {
+      await page.locator('section:has(#sec-pick)').screenshot({ path: path.join(IMG, 'pick-over.png') });
+    }
+    await picks.nth(0).click(); await picks.nth(2).click(); // B + C
+    assert.match(await text('#pick-summary'), /유효한 조합/);
+    assert.match(await page.locator('.compare-table tbody tr').nth(0).innerText(), /최적 ✔/);
+    if (SHOTS) {
+      await picks.nth(1).click(); await picks.nth(2).click(); await picks.nth(0).click(); // A만 (탐욕과 동일)
+      await page.locator('section:has(#sec-result)').screenshot({ path: path.join(IMG, 'result.png') });
+      await page.locator('section:has(#sec-compare)').screenshot({ path: path.join(IMG, 'compare.png') });
+      await page.locator('section:has(#sec-dp)').screenshot({ path: path.join(IMG, 'dp-done.png') });
+      await picks.nth(0).click();
+    }
+  });
+
+  await check('입력 변경 시 실행 결과·진행 상태 초기화', async () => {
+    assert.match(await text('#progress'), /30 \/ 30/);
+    await page.locator('#items-body tr').nth(0).locator('[data-field=value]').fill('31');
+    assert.match(await text('#progress'), /0 \/ 30/);
+    assert.equal(await page.isVisible('#reset-notice'), true);
+    assert.match(await text('#result'), /끝까지 계산하면/);
+    await page.locator('#items-body tr').nth(0).locator('[data-field=value]').fill('30');
+  });
+
+  for (const [label, sel, val, re] of [
+    ['빈 용량', '#capacity', '', /전체 용량: 값을 입력하세요/],
+    ['음수 용량', '#capacity', '-3', /음수는 허용되지 않습니다/],
+    ['소수 용량', '#capacity', '2.5', /소수는 허용되지 않습니다/],
+    ['범위 초과 용량', '#capacity', '31', /0 이상 30 이하/],
+    ['문자 무게', '#items-body tr:nth-child(1) [data-field=weight]', 'abc', /숫자만 입력/],
+    ['무게 0', '#items-body tr:nth-child(1) [data-field=weight]', '0', /1 이상 30 이하/],
+  ]) {
+    await check(`오류 입력 안내: ${label}`, async () => {
+      await page.fill(sel, val);
+      assert.equal(await page.isVisible('#errors'), true);
+      assert.match(await text('#errors'), re);
+      assert.equal(await page.isDisabled('#btn-step'), true);
+      if (SHOTS && label === '음수 용량') await page.locator('section:has(#sec-input)').screenshot({ path: path.join(IMG, 'error.png') });
+      await page.fill(sel, sel === '#capacity' ? '10' : '6');
+      assert.equal(await page.isVisible('#errors'), false);
+    });
+  }
+
+  await check('물품 추가(최대 10개) / 삭제', async () => {
+    for (let k = 0; k < 7; k++) await page.click('#add-item');
+    assert.equal(await page.locator('#items-body tr').count(), 10);
+    assert.equal(await page.isDisabled('#add-item'), true);
+    await page.locator('#items-body tr').nth(9).locator('button').click();
+    assert.equal(await page.locator('#items-body tr').count(), 9);
+  });
+
+  await check('물류 시나리오 예제: DP 57 > 탐욕 52', async () => {
+    await page.click('[data-preset=logistics]');
+    await runAll();
+    assert.match(await page.locator('#result .kpi .value').nth(2).innerText(), /^57$/);
+    assert.match(await text('#greedy-why'), /DP\(57\)/);
+    if (SHOTS) await page.screenshot({ path: path.join(IMG, 'full.png'), fullPage: true });
+  });
+
+  await check('XSS 방지: 이름에 HTML 넣어도 텍스트로 표시', async () => {
+    await page.click('[data-preset=default]');
+    await page.locator('#items-body tr').nth(0).locator('input.name').fill('<img src=x onerror=alert(1)>');
+    assert.equal(await page.locator('#picker img').count(), 0);
+  });
+
+  if (SHOTS) {
+    await page.click('[data-preset=default]');
+    await page.setViewportSize({ width: 1280, height: 760 });
+    await page.screenshot({ path: path.join(IMG, 'top.png') });
+  }
+
+  assert.deepEqual(jsErrors, [], 'JS 오류 발생: ' + jsErrors.join(' | '));
+  console.log(`\nE2E 결과: ${pass} 통과, JS 오류 0건`);
+  await browser.close();
+})().catch((e) => { console.error('  ✘', e.message); process.exit(1); });
