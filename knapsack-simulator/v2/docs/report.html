@@ -1,0 +1,125 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="UTF-8" />
+<title>{{projectTitle}} — 알고리즘 조사 및 프로젝트 보고서</title>
+<style>
+  @page { size: A4; margin: 13mm 14mm 12mm; }
+  * { box-sizing: border-box; }
+  body { font-family: 'NanumGothic', 'Noto Sans KR', 'Malgun Gothic', sans-serif; font-size: 9.1pt; line-height: 1.48; color: #172033; margin: 0; }
+  h1 { font-size: 14.5pt; margin: 0 0 2px; color: #13284f; }
+  .sub { color: #4d5769; font-size: 8.6pt; margin: 0 0 6px; padding-bottom: 5px; border-bottom: 2px solid #13284f; }
+  h2 { font-size: 10.6pt; color: #13284f; margin: 9px 0 3px; padding-left: 7px; border-left: 4px solid #2563eb; }
+  h2 small { font-weight: normal; color: #6b7487; font-size: 8pt; }
+  p { margin: 2px 0 3px; }
+  ul, ol { margin: 2px 0 3px; padding-left: 17px; }
+  li { margin: 1px 0; }
+  table { border-collapse: collapse; width: 100%; margin: 3px 0 5px; font-size: 8.3pt; }
+  th, td { border: 1px solid #c8cfda; padding: 2.5px 5px; text-align: left; vertical-align: top; }
+  th { background: #edf1f7; }
+  code { font-family: 'NanumGothicCoding', monospace; background: #eef1f6; padding: 0 3px; border-radius: 3px; font-size: 8.3pt; }
+  .eq { background: #f4f6fb; border: 1px solid #d9dee8; border-radius: 5px; padding: 4px 9px; margin: 3px 0; font-family: 'NanumGothicCoding', monospace; font-size: 8.4pt; line-height: 1.55; }
+  .run { border: 1.5px solid #2563eb; background: #f3f7ff; border-radius: 6px; padding: 5px 10px; margin: 4px 0 6px; }
+  .run b.t { color: #1d4ed8; }
+  figure { margin: 4px 0; }
+  figure img { width: 100%; border: 1px solid #d9dee8; border-radius: 4px; display: block; }
+  figcaption { font-size: 7.8pt; color: #5b6577; text-align: center; margin-top: 2px; }
+  .ok { color: #0f7a45; font-weight: 700; }
+  .small { font-size: 8pt; color: #4b5466; }
+  .ref li { font-size: 7.9pt; }
+  .pb { break-before: page; }
+  .grid2 { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; align-items: start; }
+</style>
+</head>
+<body>
+<h1>{{projectTitle}}</h1>
+<p class="sub">문제해결형 프로그래밍 기말 산학연계 팀 프로젝트 (Industry Algorithm Lab 2) · 팀명: {{teamName}} · 팀장: {{leader}} · 팀원: {{members}} · 지도교수: {{advisor}}</p>
+
+<h2>1. 선정 산업 시나리오와 문제의 단순화 가정</h2>
+<p><b>대표 시나리오 — 물류·운송(팀이 만든 가상 사례):</b> 지역 물류센터가 1톤 소형 트럭 한 대로 긴급 배송을 나간다. 배송 대기 화물은 많지만 실을 수 있는 무게가 정해져 있으므로, <b>운송 수익의 합이 최대가 되는 화물 조합</b>을 정해야 한다.</p>
+<table>
+  <tr><th style="width:17%">구분</th><th>정의</th></tr>
+  <tr><td>자원 제한 (용량 W)</td><td>트럭 적재 가능 무게. 1단위 = 100kg, 1톤 트럭 = 10단위 (구현 범위 0~30 정수)</td></tr>
+  <tr><td>선택 대상 (물품)</td><td>배송 대기 화물 1~10개. 화물별 무게(1~30 정수)와 운송 수익(만 원, 0 이상 정수)</td></tr>
+  <tr><td>최대화할 가치</td><td>실은 화물의 운송 수익 합계</td></tr>
+  <tr><td>0/1 조건</td><td>화물은 통째로 싣거나(1) 싣지 않는다(0). 나누어 싣거나 같은 화물을 두 번 실을 수 없다.</td></tr>
+</table>
+<p><b>단순화 가정:</b> 실제 적재에는 부피·형상, 배송 기한, 경로, 여러 대의 차량, 상·하차 순서가 함께 작용하지만, 본 과제는 <b>무게라는 자원 제한 한 가지</b>와 <b>화물별 고정 수익</b>만 고려하는 교육용 모델로 단순화했다. 시뮬레이터의 모든 수치는 학습용 가상 데이터이며 실제 기업 데이터가 아니다.</p>
+
+<h2>2. 냅색 문제 및 동적 계획법(DP)의 핵심 원리</h2>
+<p><b>입력</b>: 용량 W, 물품 n개의 무게 w<sub>i</sub>·가치 v<sub>i</sub>. <b>출력</b>: Σw<sub>i</sub> ≤ W이면서 Σv<sub>i</sub>가 최대인 물품 조합. 모든 조합을 나열하면 2<sup>n</sup>가지라 n이 커지면 불가능하므로, 작은 부분 문제의 답을 표에 저장해 재사용하는 동적 계획법을 쓴다.</p>
+<div class="eq">dp[i][w] = 앞의 i개 물품만 고려하고 용량이 w일 때의 최대 총가치 (물품 번호는 1부터)<br>
+초기값: dp[0][w] = 0, dp[i][0] = 0<br>
+w<sub>i</sub> &gt; w (들어가지 않음): dp[i][w] = dp[i-1][w]<br>
+w<sub>i</sub> ≤ w (들어감): dp[i][w] = max( dp[i-1][w] <i>(제외)</i>, v<sub>i</sub> + dp[i-1][w-w<sub>i</sub>] <i>(포함)</i> ) &nbsp;→ 최종 답 dp[n][W]</div>
+<p>포함하는 경우에도 <b>이전 행(i-1)</b>을 참조하므로 같은 물품이 두 번 선택되지 않는다(0/1 조건). 같은 행 dp[i][w-w<sub>i</sub>]를 참조하면 같은 물품을 여러 번 싣는 무한 냅색이 되므로, 시뮬레이터의 예측 퀴즈는 이 값을 대표 오답 보기로 제시한다. <b>최적 조합 복원(역추적)</b>은 dp[n][W]에서 시작해 <code>dp[i][w] == dp[i-1][w]</code>이면 물품 i를 제외, 다르면 포함하고 w에서 w<sub>i</sub>를 뺀다. 두 선택의 가치가 같으면 <b>항상 제외</b>를 택하는 규칙을 표 계산과 역추적에 똑같이 적용했다. 최적 조합은 여러 개일 수 있으므로, 사용자 조합이 DP와 달라도 총가치가 같으면 "최적"으로 판정한다.</p>
+<p><b>비율 기준 탐욕법과 그 한계:</b> 가치/무게 비율이 높은 순서(동률이면 입력 순서)로 확인하며 남은 용량에 들어가면 싣는다. 기본 예제(A 6/30, B 5/24, C 5/24, W=10)에서 탐욕법은 비율 1위 A(5.0)를 먼저 실어 남은 용량 4에 B·C(무게 5)를 넣지 못해 <b>30</b>에 그치지만, 최적은 B+C로 용량을 꽉 채운 <b>48</b>이다. 물품을 쪼갤 수 없기 때문에 "지금 효율이 가장 좋은 선택"이 남는 용량을 낭비하게 만들 수 있으며, 따라서 0/1 냅색에서 탐욕법은 최적해를 보장하지 않는다(분할 가능 냅색에서는 비율 탐욕법이 최적) [1].</p>
+
+<h2>3. 산업 분야 적용 가능성 및 참고자료</h2>
+<p>냅색 문제는 화물 적재, 자본 예산 배분, 절단·생산 계획 등의 기본 모델로 소개된다 [2][3][4][5]. 시뮬레이터에는 같은 점화식을 그대로 쓰고 <b>자원·대상·가치의 의미만 바꾼 4개 산업 시나리오</b>를 넣었다. 각 시나리오 예제(팀 작성 가상 데이터)에 DP와 탐욕법을 적용한 결과는 다음과 같다.</p>
+<table>
+  <tr><th>산업 분야</th><th>자원 제한 W</th><th>선택 대상</th><th>가치</th><th>예제 (W, n)</th><th>DP 최적</th><th>탐욕법</th></tr>
+  <tr><td>물류·운송</td><td>트럭 적재 무게 (×100kg)</td><td>배송 화물</td><td>운송 수익(만 원)</td><td>W=10, 6개</td><td>반도체 부품+대형 가전 = <b>57</b></td><td>4개 선택 = 52</td></tr>
+  <tr><td>사업 기획</td><td>총 가용 예산 (억 원)</td><td>신규 사업</td><td>성과 점수</td><td>W=12, 5개</td><td>3개 사업 = <b>70</b></td><td>2개 사업 = 67</td></tr>
+  <tr><td>생산 관리</td><td>가용 작업 시간 (시간)</td><td>생산 작업</td><td>예상 이익(만 원)</td><td>W=14, 5개</td><td>2개 작업 = <b>80</b> (14시간)</td><td>3개 작업 = 79 (14시간)</td></tr>
+  <tr><td>콘텐츠 운영</td><td>서버 저장 공간 (GB)</td><td>미디어 콘텐츠</td><td>활용도 점수</td><td>W=15, 5개</td><td>3개 콘텐츠 = <b>85</b></td><td>3개 콘텐츠 = 84</td></tr>
+</table>
+<p>네 시나리오 모두 탐욕법이 최적에 못 미쳤다. 특히 생산 관리 예제는 탐욕법도 용량 14를 모두 썼는데 79에 그쳐, <b>남는 용량이 없어도 "조합"이 나쁘면 최적이 아님</b>을 보여 준다. 실제 현장에는 무게+부피, 예산+인력처럼 제약이 여러 개이거나 차량·서버가 여러 대인 경우가 많아, 다차원·다중 냅색이나 정수계획법으로 확장해야 한다.</p>
+
+<h2 class="pb">4. 시뮬레이터 주요 화면과 기능</h2>
+<div class="run"><b class="t">▶ 실행 방법:</b> 제출한 <code>knapsack-simulator.html</code> 파일 하나를 Chrome·Edge·Whale 등 웹 브라우저로 열면 된다(더블클릭). CSS·JavaScript가 모두 파일 안에 들어 있어 <b>별도 파일·설치·서버·인터넷 연결이 필요 없다</b>(인터넷 차단 상태에서 자동 테스트로 확인). 처음 열면 <b>기본 예제(A·B·C, 용량 10)</b>가 설정되어 있고, 입력 영역의 T1~T4 버튼으로 필수 테스트 입력을 바로 불러올 수 있다.</div>
+<figure><img src="img/v2-dp.png" alt="DP 표 단계 진행 화면"><figcaption>그림 1. DP 표 단계별 시각화 — 현재 칸 dp[3][6](노랑), 제외 참조 dp[2][6](파랑), 포함 참조 dp[2][1](초록)과 계산 근거·선택 결과</figcaption></figure>
+<table>
+  <tr><th style="width:15%">영역</th><th>구현 내용</th></tr>
+  <tr><td>⓪ 시나리오</td><td>물류·사업 기획·생산 관리·콘텐츠 운영 4개 탭. 탭을 바꾸면 자원·대상·가치 이름과 단위, 예제, 단순화 가정이 함께 바뀐다. 4대 산업 비교표 제공.</td></tr>
+  <tr><td>① 입력</td><td>용량과 항목 이름·무게·가치 편집, 항목 추가·삭제(1~10개), 비율 자동 계산, 기본 예제·심화 예제·무작위 예제, 필수 테스트 T1~T4 바로가기. 빈 값·음수·소수·문자·범위 밖 값·이름 중복은 칸을 빨갛게 표시하고 오류 문구로 안내하며 실행을 막는다. <b>입력이 바뀌면 진행 상태와 결과를 즉시 초기화</b>하고 알림을 띄운다.</td></tr>
+  <tr><td>② 직접 선택</td><td>항목 카드를 눌러 선택하면 총무게·총가치·남은 용량·점유율을 표시하고, 적재함 그림에 무게 비례 블록으로 쌓는다. 용량을 넘으면 빨간색 경고와 초과 구역을 표시해 유효하지 않은 해와 구분한다.</td></tr>
+  <tr><td>③ DP 시각화</td><td>다음·이전 단계, 자동 재생(속도 조절), 끝까지 실행, 초기화. 현재 칸과 비교하는 두 칸을 색으로 강조하고 현재 항목·용량·제외값·포함값·선택 결과(들어가지 않으면 그 이유)를 표시한다. 표의 칸을 클릭하면 그 칸의 계산 근거를 다시 보여 주고, <b>예측 퀴즈 모드</b>에서는 칸을 채우기 전에 값을 맞혀 본다. 키보드 ←/→ 지원.</td></tr>
+  <tr><td>④ 최적 조합 복원</td><td>최종 선택 항목, 총무게, 최대 총가치 dp[n][W], 무결성 검증, 역추적 경로와 각 행의 포함/제외 이유. 역추적을 한 단계씩 재생하며 표에서 강조한다.</td></tr>
+  <tr><td>⑤ 결과 비교</td><td>같은 입력에 대한 내 선택·탐욕법·DP를 막대와 표로 비교하고, <b>탐욕법이 왜 졌는지를 입력에 맞춰 자동 설명</b>한다. 탐욕법 진행 과정표와 완전탐색(2<sup>n</sup>가지) 결과 포함. 「DP 정답 가리기」로 먼저 직접 풀어 볼 수 있다.</td></tr>
+  <tr><td>⑥ 검증 실험실</td><td>현재 입력 자동 검증 5항목과 계산량 비교(n·W 대 2<sup>n</sup>), 필수 테스트 4종·오류 입력 11종·무작위 1,000건 교차 검증을 <b>평가자가 화면에서 직접 실행</b>할 수 있다. 탐욕법 반례 불러오기, 보고서용 검증 요약 복사 기능.</td></tr>
+</table>
+
+<h2>5. 필수 테스트의 예상 결과·실제 결과 및 검증 내용</h2>
+<table>
+  <tr><th>테스트</th><th>입력</th><th>DP 예상 결과</th><th>실제 결과 (시뮬레이터)</th><th>탐욕법</th><th>판정</th></tr>
+  <tr><td>탐욕법의 한계</td><td>기본 예제, W=10</td><td>B·C, 무게 10, 가치 48</td><td>B·C, 무게 10, 가치 48</td><td>A, 가치 30</td><td class="ok">통과</td></tr>
+  <tr><td>선택 가능 물품 없음</td><td>기본 예제, W=4</td><td>선택 없음, 가치 0</td><td>선택 없음, 무게 0, 가치 0</td><td>선택 없음, 0</td><td class="ok">통과</td></tr>
+  <tr><td>전체 물품 선택</td><td>기본 예제, W=16</td><td>A·B·C, 무게 16, 가치 78</td><td>A·B·C, 무게 16, 가치 78</td><td>A·B·C, 78</td><td class="ok">통과</td></tr>
+  <tr><td>용량 0</td><td>기본 예제, W=0</td><td>선택 없음, 가치 0</td><td>선택 없음, 무게 0, 가치 0 (계산 칸 0개)</td><td>선택 없음, 0</td><td class="ok">통과</td></tr>
+</table>
+<p><b>조합 직접 나열 (W=10):</b> {∅}=0, {A}=30, {B}=24, {C}=24, {B,C}=48(무게 10). {A,B}=54·{A,C}=54·{A,B,C}=78은 무게가 11·11·16으로 <b>용량 초과</b>다. 따라서 유효한 최댓값은 {B,C}=48로 DP 결과와 일치한다.</p>
+<p><b>추가 검증:</b> ① DP 표 값을 손계산과 비교(dp[3][10]: 제외 30 대 포함 24+dp[2][5]=48 → 48). ② 모든 테스트에서 복원 조합의 무게 ≤ W, 가치 = dp[n][W], 중복 선택 없음을 자동 확인. ③ 무작위 입력 <b>2,000건</b>(n 1~10, W 0~30)에서 DP 최적값 = 완전탐색 최적값 전부 일치(탐욕법은 189건에서 최적 미달). ④ 동률 시 제외 규칙, 0/1 조건(무게 1·가치 10 물품 1개, W=5 → 10, 중복 없음) 확인. ⑤ 오류 입력 11종(빈 값, -3, 2.5, 31, "abc", 무게 0, 음수 가치, 빈 이름, 이름 중복, 물품 0개/11개)의 안내 문구와 입력 변경 후 초기화를 확인. <b>결과:</b> 제출 파일에서 추출한 알고리즘 코드로 단위 테스트 23/23, 제출 파일을 인터넷 차단 상태로 연 브라우저 자동 테스트 18/18 통과. 같은 검증을 시뮬레이터 ⑥ 검증 실험실에서 재현할 수 있다.</p>
+
+<h2>6. 생성형 AI 활용 내역, 코드 검토 및 수정 내용</h2>
+<p><b>활용 내역:</b> ① Claude Code(Anthropic)로 과제 명세를 바탕으로 알고리즘 모듈(DP 표·역추적·탐욕법·완전탐색), 검증 모듈, 초기 화면과 자동 테스트를 작성했다. ② 1차 수정본에서는 {{redesignTool}}을(를) 활용해 화면을 Tailwind CSS 기반으로 재구성하고 4개 산업 시나리오 탭을 추가했다. ③ 수정본을 다시 Claude Code로 검토해 아래 문제를 찾아 고쳤다. 알고리즘 코드는 모듈로 분리되어 있어 화면이 바뀌어도 같은 단위 테스트로 검증했다.</p>
+<p><b>핵심 코드 검토:</b> <code>computeCell()</code>은 제외값 <code>dp[i-1][w]</code>와 포함값 <code>v + dp[i-1][w-wt]</code>를 계산해 <code>포함값 &gt; 제외값</code>일 때만 포함한다(동률 → 제외). <code>traceback()</code>은 <code>dp[i][w] === dp[i-1][w]</code>이면 제외하므로 두 함수의 동률 규칙이 일치한다. 포함 시 이전 행을 참조하는지, 표 크기가 (n+1)×(W+1)인지, W=0일 때 빈 반복으로 0을 반환하는지 점검했다.</p>
+<table>
+  <tr><th style="width:31%">발견한 문제</th><th>원인과 수정 내용</th></tr>
+  <tr><td>인터넷이 없으면 디자인이 모두 사라짐</td><td>디자인을 Tailwind CDN(개발용)에서 실행 중에 받아옴. 빌드 단계에서 사용 중인 클래스만 담은 CSS(35KB)를 만들어 파일 안에 넣도록 수정. 인터넷 차단 상태 자동 테스트 추가.</td></tr>
+  <tr><td>직접 선택을 안 했는데 "−48 차이"로 표시</td><td>빈 선택도 가치 0인 조합으로 계산해 최적과의 차이를 표시함. 선택이 없으면 "미선택 / 아직 선택하지 않음"으로 표시하도록 수정.</td></tr>
+  <tr><td>검증 결과에 "100% 일치"가 고정 문구</td><td>결과와 무관하게 문구가 출력됨. 불일치 건수에 따라 성공/실패 문구가 바뀌도록 수정.</td></tr>
+  <tr><td>사업·생산·콘텐츠 시나리오에도 "빈 적재함·화물" 문구</td><td>물류 시나리오 문구가 고정되어 있었음. 현재 시나리오의 자원·대상 이름으로 문구를 만들도록 수정.</td></tr>
+  <tr><td>(초기 버전) 「정답 가리기」가 DP 완료 후 눌리지 않음, 화면에 "null" 표시</td><td>공개 조건을 두 상태로 판단해 버튼이 비활성화됨 → 상태 하나로 단순화. 생략한 요소(null)가 문자열로 출력됨 → 빈 배열로 처리. 각각 회귀 테스트 추가.</td></tr>
+  <tr><td>보안: 항목 이름을 HTML로 출력할 위험</td><td>사용자 입력은 모두 <code>textContent</code>로만 출력. 이름에 <code>&lt;img onerror&gt;</code>를 넣는 XSS 테스트로 확인.</td></tr>
+</table>
+
+<h2>7. 알고리즘과 모델의 한계</h2>
+<ul>
+  <li>DP 표는 시간·공간 모두 <b>O(n·W)</b>이다. W에 비례하므로(의사 다항 시간) 무게를 kg 단위로 매우 크게 잡거나 실수 무게를 쓰면 표가 지나치게 커진다. 0/1 냅색 자체는 NP-난해 문제다 [2].</li>
+  <li>부피·기한·경로·다수 차량 등 실제 현장의 복합 제약과 수익의 불확실성을 반영하지 않은 교육용 모델이다.</li>
+  <li>탐욕법은 빠르지만(정렬 O(n log n)) 최적을 보장하지 않으며, 본 시뮬레이터에서는 비교용으로만 쓴다.</li>
+  <li>완전탐색 검증은 2<sup>n</sup>가지를 나열하므로 물품 10개(1,024가지) 이내에서만 사용했다.</li>
+</ul>
+
+<h2>참고자료</h2>
+<ol class="ref">
+  <li>T. H. Cormen, C. E. Leiserson, R. L. Rivest, C. Stein, <i>Introduction to Algorithms</i>, 3rd ed., MIT Press, 2009 — 16.2절 탐욕 전략의 요소(0/1 냅색과 분할 냅색).</li>
+  <li>H. Kellerer, U. Pferschy, D. Pisinger, <i>Knapsack Problems</i>, Springer, 2004.</li>
+  <li>S. Martello, P. Toth, <i>Knapsack Problems: Algorithms and Computer Implementations</i>, Wiley, 1990.</li>
+  <li>J. H. Lorie, L. J. Savage, "Three Problems in Rationing Capital," <i>The Journal of Business</i>, 28(4), 1955.</li>
+  <li>P. C. Gilmore, R. E. Gomory, "The Theory and Computation of Knapsack Functions," <i>Operations Research</i>, 14(6), 1966.</li>
+</ol>
+<p class="small">※ 외부 공개 소스코드는 사용하지 않았으며, 위 자료는 알고리즘 원리·응용 분야 조사에 참고했다. 시나리오와 수치는 모두 팀이 만든 가상 데이터다. 화면 디자인에 Tailwind CSS(MIT 라이선스)를 사용했다.</p>
+</body>
+</html>

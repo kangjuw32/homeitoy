@@ -1,0 +1,12 @@
+{
+  "name": "knapsack-simulator-v2",
+  "private": true,
+  "description": "1톤 트럭 적재 최적화 0/1 냅색 시뮬레이터 (Tailwind 버전) — 제출용 빌드",
+  "scripts": {
+    "build": "node scripts/build.js",
+    "report": "node scripts/build-report.js"
+  },
+  "devDependencies": {
+    "tailwindcss": "3.4.17"
+  }
+}

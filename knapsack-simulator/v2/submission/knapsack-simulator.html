@@ -1,0 +1,3041 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Industry Algorithm Lab 2 — 0/1 냅색 문제 체험형 시뮬레이터</title>
+  <!-- Tailwind CSS (빌드 시 인라인: 인터넷 없이도 동작) -->
+  <style>*,:after,:before{--tw-border-spacing-x:0;--tw-border-spacing-y:0;--tw-translate-x:0;--tw-translate-y:0;--tw-rotate:0;--tw-skew-x:0;--tw-skew-y:0;--tw-scale-x:1;--tw-scale-y:1;--tw-pan-x: ;--tw-pan-y: ;--tw-pinch-zoom: ;--tw-scroll-snap-strictness:proximity;--tw-gradient-from-position: ;--tw-gradient-via-position: ;--tw-gradient-to-position: ;--tw-ordinal: ;--tw-slashed-zero: ;--tw-numeric-figure: ;--tw-numeric-spacing: ;--tw-numeric-fraction: ;--tw-ring-inset: ;--tw-ring-offset-width:0px;--tw-ring-offset-color:#fff;--tw-ring-color:rgba(59,130,246,.5);--tw-ring-offset-shadow:0 0 #0000;--tw-ring-shadow:0 0 #0000;--tw-shadow:0 0 #0000;--tw-shadow-colored:0 0 #0000;--tw-blur: ;--tw-brightness: ;--tw-contrast: ;--tw-grayscale: ;--tw-hue-rotate: ;--tw-invert: ;--tw-saturate: ;--tw-sepia: ;--tw-drop-shadow: ;--tw-backdrop-blur: ;--tw-backdrop-brightness: ;--tw-backdrop-contrast: ;--tw-backdrop-grayscale: ;--tw-backdrop-hue-rotate: ;--tw-backdrop-invert: ;--tw-backdrop-opacity: ;--tw-backdrop-saturate: ;--tw-backdrop-sepia: ;--tw-contain-size: ;--tw-contain-layout: ;--tw-contain-paint: ;--tw-contain-style: }::backdrop{--tw-border-spacing-x:0;--tw-border-spacing-y:0;--tw-translate-x:0;--tw-translate-y:0;--tw-rotate:0;--tw-skew-x:0;--tw-skew-y:0;--tw-scale-x:1;--tw-scale-y:1;--tw-pan-x: ;--tw-pan-y: ;--tw-pinch-zoom: ;--tw-scroll-snap-strictness:proximity;--tw-gradient-from-position: ;--tw-gradient-via-position: ;--tw-gradient-to-position: ;--tw-ordinal: ;--tw-slashed-zero: ;--tw-numeric-figure: ;--tw-numeric-spacing: ;--tw-numeric-fraction: ;--tw-ring-inset: ;--tw-ring-offset-width:0px;--tw-ring-offset-color:#fff;--tw-ring-color:rgba(59,130,246,.5);--tw-ring-offset-shadow:0 0 #0000;--tw-ring-shadow:0 0 #0000;--tw-shadow:0 0 #0000;--tw-shadow-colored:0 0 #0000;--tw-blur: ;--tw-brightness: ;--tw-contrast: ;--tw-grayscale: ;--tw-hue-rotate: ;--tw-invert: ;--tw-saturate: ;--tw-sepia: ;--tw-drop-shadow: ;--tw-backdrop-blur: ;--tw-backdrop-brightness: ;--tw-backdrop-contrast: ;--tw-backdrop-grayscale: ;--tw-backdrop-hue-rotate: ;--tw-backdrop-invert: ;--tw-backdrop-opacity: ;--tw-backdrop-saturate: ;--tw-backdrop-sepia: ;--tw-contain-size: ;--tw-contain-layout: ;--tw-contain-paint: ;--tw-contain-style: }/*! tailwindcss v3.4.17 | MIT License | https://tailwindcss.com*/*,:after,:before{box-sizing:border-box;border:0 solid #e5e7eb}:after,:before{--tw-content:""}:host,html{line-height:1.5;-webkit-text-size-adjust:100%;-moz-tab-size:4;-o-tab-size:4;tab-size:4;font-family:ui-sans-serif,system-ui,sans-serif,Apple Color Emoji,Segoe UI Emoji,Segoe UI Symbol,Noto Color Emoji;font-feature-settings:normal;font-variation-settings:normal;-webkit-tap-highlight-color:transparent}body{margin:0;line-height:inherit}hr{height:0;color:inherit;border-top-width:1px}abbr:where([title]){-webkit-text-decoration:underline dotted;text-decoration:underline dotted}h1,h2,h3,h4,h5,h6{font-size:inherit;font-weight:inherit}a{color:inherit;text-decoration:inherit}b,strong{font-weight:bolder}code,kbd,pre,samp{font-family:ui-monospace,SFMono-Regular,Menlo,Monaco,Consolas,Liberation Mono,Courier New,monospace;font-feature-settings:normal;font-variation-settings:normal;font-size:1em}small{font-size:80%}sub,sup{font-size:75%;line-height:0;position:relative;vertical-align:baseline}sub{bottom:-.25em}sup{top:-.5em}table{text-indent:0;border-color:inherit;border-collapse:collapse}button,input,optgroup,select,textarea{font-family:inherit;font-feature-settings:inherit;font-variation-settings:inherit;font-size:100%;font-weight:inherit;line-height:inherit;letter-spacing:inherit;color:inherit;margin:0;padding:0}button,select{text-transform:none}button,input:where([type=button]),input:where([type=reset]),input:where([type=submit]){-webkit-appearance:button;background-color:transparent;background-image:none}:-moz-focusring{outline:auto}:-moz-ui-invalid{box-shadow:none}progress{vertical-align:baseline}::-webkit-inner-spin-button,::-webkit-outer-spin-button{height:auto}[type=search]{-webkit-appearance:textfield;outline-offset:-2px}::-webkit-search-decoration{-webkit-appearance:none}::-webkit-file-upload-button{-webkit-appearance:button;font:inherit}summary{display:list-item}blockquote,dd,dl,figure,h1,h2,h3,h4,h5,h6,hr,p,pre{margin:0}fieldset{margin:0}fieldset,legend{padding:0}menu,ol,ul{list-style:none;margin:0;padding:0}dialog{padding:0}textarea{resize:vertical}input::-moz-placeholder,textarea::-moz-placeholder{opacity:1;color:#9ca3af}input::placeholder,textarea::placeholder{opacity:1;color:#9ca3af}[role=button],button{cursor:pointer}:disabled{cursor:default}audio,canvas,embed,iframe,img,object,svg,video{display:block;vertical-align:middle}img,video{max-width:100%;height:auto}[hidden]:where(:not([hidden=until-found])){display:none}.\!container{width:100%!important}.container{width:100%}@media (min-width:640px){.\!container{max-width:640px!important}.container{max-width:640px}}@media (min-width:768px){.\!container{max-width:768px!important}.container{max-width:768px}}@media (min-width:1024px){.\!container{max-width:1024px!important}.container{max-width:1024px}}@media (min-width:1280px){.\!container{max-width:1280px!important}.container{max-width:1280px}}@media (min-width:1536px){.\!container{max-width:1536px!important}.container{max-width:1536px}}.pointer-events-none{pointer-events:none}.fixed{position:fixed}.absolute{position:absolute}.relative{position:relative}.sticky{position:sticky}.inset-0{inset:0}.-bottom-1{bottom:-.25rem}.-right-1{right:-.25rem}.-right-1\.5{right:-.375rem}.-top-1{top:-.25rem}.-top-2{top:-.5rem}.bottom-0{bottom:0}.bottom-5{bottom:1.25rem}.left-1\/2{left:50%}.left-\[10\%\]{left:10%}.left-\[46\%\]{left:46%}.right-0{right:0}.right-2{right:.5rem}.right-5{right:1.25rem}.top-0{top:0}.z-10{z-index:10}.z-50{z-index:50}.col-span-full{grid-column:1/-1}.mx-auto{margin-left:auto;margin-right:auto}.-mt-2\.5{margin-top:-.625rem}.mb-1{margin-bottom:.25rem}.mb-1\.5{margin-bottom:.375rem}.mb-2{margin-bottom:.5rem}.mb-2\.5{margin-bottom:.625rem}.mb-3{margin-bottom:.75rem}.mb-4{margin-bottom:1rem}.mb-5{margin-bottom:1.25rem}.ml-1{margin-left:.25rem}.ml-1\.5{margin-left:.375rem}.mr-1{margin-right:.25rem}.mt-0\.5{margin-top:.125rem}.mt-1{margin-top:.25rem}.mt-1\.5{margin-top:.375rem}.mt-2{margin-top:.5rem}.mt-2\.5{margin-top:.625rem}.mt-3{margin-top:.75rem}.mt-4{margin-top:1rem}.mt-5{margin-top:1.25rem}.mt-6{margin-top:1.5rem}.mt-8{margin-top:2rem}.block{display:block}.inline-block{display:inline-block}.inline{display:inline}.flex{display:flex}.inline-flex{display:inline-flex}.table{display:table}.grid{display:grid}.hidden{display:none}.h-0\.5{height:.125rem}.h-1{height:.25rem}.h-1\.5{height:.375rem}.h-10{height:2.5rem}.h-2{height:.5rem}.h-2\.5{height:.625rem}.h-20{height:5rem}.h-24{height:6rem}.h-3{height:.75rem}.h-3\.5{height:.875rem}.h-4{height:1rem}.h-7{height:1.75rem}.h-8{height:2rem}.h-full{height:100%}.min-h-\[220px\]{min-height:220px}.w-1\.5{width:.375rem}.w-12{width:3rem}.w-14{width:3.5rem}.w-16{width:4rem}.w-2\.5{width:.625rem}.w-20{width:5rem}.w-24{width:6rem}.w-3{width:.75rem}.w-3\.5{width:.875rem}.w-4{width:1rem}.w-6{width:1.5rem}.w-7{width:1.75rem}.w-8{width:2rem}.w-full{width:100%}.min-w-\[110px\]{min-width:110px}.max-w-3xl{max-width:48rem}.max-w-7xl{max-width:80rem}.max-w-full{max-width:100%}.flex-1{flex:1 1 0%}.shrink-0{flex-shrink:0}.border-collapse{border-collapse:collapse}.-translate-x-1\/2{--tw-translate-x:-50%}.-translate-x-1\/2,.rotate-12{transform:translate(var(--tw-translate-x),var(--tw-translate-y)) rotate(var(--tw-rotate)) skewX(var(--tw-skew-x)) skewY(var(--tw-skew-y)) scaleX(var(--tw-scale-x)) scaleY(var(--tw-scale-y))}.rotate-12{--tw-rotate:12deg}.transform{transform:translate(var(--tw-translate-x),var(--tw-translate-y)) rotate(var(--tw-rotate)) skewX(var(--tw-skew-x)) skewY(var(--tw-skew-y)) scaleX(var(--tw-scale-x)) scaleY(var(--tw-scale-y))}.cursor-pointer{cursor:pointer}.select-none{-webkit-user-select:none;-moz-user-select:none;user-select:none}.list-disc{list-style-type:disc}.list-none{list-style-type:none}.grid-cols-1{grid-template-columns:repeat(1,minmax(0,1fr))}.grid-cols-2{grid-template-columns:repeat(2,minmax(0,1fr))}.grid-cols-3{grid-template-columns:repeat(3,minmax(0,1fr))}.flex-col{flex-direction:column}.flex-wrap{flex-wrap:wrap}.items-start{align-items:flex-start}.items-end{align-items:flex-end}.items-center{align-items:center}.items-stretch{align-items:stretch}.justify-center{justify-content:center}.justify-between{justify-content:space-between}.gap-0\.5{gap:.125rem}.gap-1{gap:.25rem}.gap-1\.5{gap:.375rem}.gap-2{gap:.5rem}.gap-2\.5{gap:.625rem}.gap-3{gap:.75rem}.gap-4{gap:1rem}.gap-5{gap:1.25rem}.gap-6{gap:1.5rem}.space-y-0\.5>:not([hidden])~:not([hidden]){--tw-space-y-reverse:0;margin-top:calc(.125rem*(1 - var(--tw-space-y-reverse)));margin-bottom:calc(.125rem*var(--tw-space-y-reverse))}.space-y-1>:not([hidden])~:not([hidden]){--tw-space-y-reverse:0;margin-top:calc(.25rem*(1 - var(--tw-space-y-reverse)));margin-bottom:calc(.25rem*var(--tw-space-y-reverse))}.space-y-1\.5>:not([hidden])~:not([hidden]){--tw-space-y-reverse:0;margin-top:calc(.375rem*(1 - var(--tw-space-y-reverse)));margin-bottom:calc(.375rem*var(--tw-space-y-reverse))}.space-y-2>:not([hidden])~:not([hidden]){--tw-space-y-reverse:0;margin-top:calc(.5rem*(1 - var(--tw-space-y-reverse)));margin-bottom:calc(.5rem*var(--tw-space-y-reverse))}.space-y-2\.5>:not([hidden])~:not([hidden]){--tw-space-y-reverse:0;margin-top:calc(.625rem*(1 - var(--tw-space-y-reverse)));margin-bottom:calc(.625rem*var(--tw-space-y-reverse))}.space-y-3>:not([hidden])~:not([hidden]){--tw-space-y-reverse:0;margin-top:calc(.75rem*(1 - var(--tw-space-y-reverse)));margin-bottom:calc(.75rem*var(--tw-space-y-reverse))}.space-y-6>:not([hidden])~:not([hidden]){--tw-space-y-reverse:0;margin-top:calc(1.5rem*(1 - var(--tw-space-y-reverse)));margin-bottom:calc(1.5rem*var(--tw-space-y-reverse))}.divide-y>:not([hidden])~:not([hidden]){--tw-divide-y-reverse:0;border-top-width:calc(1px*(1 - var(--tw-divide-y-reverse)));border-bottom-width:calc(1px*var(--tw-divide-y-reverse))}.divide-slate-100>:not([hidden])~:not([hidden]){--tw-divide-opacity:1;border-color:rgb(241 245 249/var(--tw-divide-opacity,1))}.overflow-hidden{overflow:hidden}.overflow-x-auto{overflow-x:auto}.truncate{overflow:hidden;text-overflow:ellipsis;white-space:nowrap}.rounded{border-radius:.25rem}.rounded-2xl{border-radius:1rem}.rounded-full{border-radius:9999px}.rounded-lg{border-radius:.5rem}.rounded-md{border-radius:.375rem}.rounded-xl{border-radius:.75rem}.rounded-r-md{border-top-right-radius:.375rem;border-bottom-right-radius:.375rem}.rounded-bl-md{border-bottom-left-radius:.375rem}.rounded-bl-sm{border-bottom-left-radius:.125rem}.rounded-br-lg{border-bottom-right-radius:.5rem}.rounded-tl-md{border-top-left-radius:.375rem}.rounded-tl-sm{border-top-left-radius:.125rem}.rounded-tl-xl{border-top-left-radius:.75rem}.rounded-tr-\[14px\]{border-top-right-radius:14px}.rounded-tr-\[22px\]{border-top-right-radius:22px}.border{border-width:1px}.border-2{border-width:2px}.border-\[3px\]{border-width:3px}.border-x{border-left-width:1px;border-right-width:1px}.border-b{border-bottom-width:1px}.border-l-2{border-left-width:2px}.border-l-4{border-left-width:4px}.border-t{border-top-width:1px}.border-dashed{border-style:dashed}.border-\[\#059669\]{--tw-border-opacity:1;border-color:rgb(5 150 105/var(--tw-border-opacity,1))}.border-\[\#2563eb\]{--tw-border-opacity:1;border-color:rgb(37 99 235/var(--tw-border-opacity,1))}.border-\[\#ca8a04\]{--tw-border-opacity:1;border-color:rgb(202 138 4/var(--tw-border-opacity,1))}.border-\[\#ea580c\]{--tw-border-opacity:1;border-color:rgb(234 88 12/var(--tw-border-opacity,1))}.border-amber-100{--tw-border-opacity:1;border-color:rgb(254 243 199/var(--tw-border-opacity,1))}.border-amber-200{--tw-border-opacity:1;border-color:rgb(253 230 138/var(--tw-border-opacity,1))}.border-amber-300{--tw-border-opacity:1;border-color:rgb(252 211 77/var(--tw-border-opacity,1))}.border-amber-500{--tw-border-opacity:1;border-color:rgb(245 158 11/var(--tw-border-opacity,1))}.border-blue-100{--tw-border-opacity:1;border-color:rgb(219 234 254/var(--tw-border-opacity,1))}.border-blue-200{--tw-border-opacity:1;border-color:rgb(191 219 254/var(--tw-border-opacity,1))}.border-blue-400\/30{border-color:rgba(96,165,250,.3)}.border-blue-500{--tw-border-opacity:1;border-color:rgb(59 130 246/var(--tw-border-opacity,1))}.border-blue-600{--tw-border-opacity:1;border-color:rgb(37 99 235/var(--tw-border-opacity,1))}.border-emerald-100{--tw-border-opacity:1;border-color:rgb(209 250 229/var(--tw-border-opacity,1))}.border-emerald-200{--tw-border-opacity:1;border-color:rgb(167 243 208/var(--tw-border-opacity,1))}.border-emerald-300{--tw-border-opacity:1;border-color:rgb(110 231 183/var(--tw-border-opacity,1))}.border-emerald-400\/30{border-color:rgba(52,211,153,.3)}.border-indigo-100{--tw-border-opacity:1;border-color:rgb(224 231 255/var(--tw-border-opacity,1))}.border-indigo-600{--tw-border-opacity:1;border-color:rgb(79 70 229/var(--tw-border-opacity,1))}.border-orange-200{--tw-border-opacity:1;border-color:rgb(254 215 170/var(--tw-border-opacity,1))}.border-orange-300{--tw-border-opacity:1;border-color:rgb(253 186 116/var(--tw-border-opacity,1))}.border-orange-400{--tw-border-opacity:1;border-color:rgb(251 146 60/var(--tw-border-opacity,1))}.border-red-200{--tw-border-opacity:1;border-color:rgb(254 202 202/var(--tw-border-opacity,1))}.border-red-300{--tw-border-opacity:1;border-color:rgb(252 165 165/var(--tw-border-opacity,1))}.border-red-500{--tw-border-opacity:1;border-color:rgb(239 68 68/var(--tw-border-opacity,1))}.border-red-600{--tw-border-opacity:1;border-color:rgb(220 38 38/var(--tw-border-opacity,1))}.border-slate-100{--tw-border-opacity:1;border-color:rgb(241 245 249/var(--tw-border-opacity,1))}.border-slate-200{--tw-border-opacity:1;border-color:rgb(226 232 240/var(--tw-border-opacity,1))}.border-slate-200\/70{border-color:rgba(226,232,240,.7)}.border-slate-200\/80{border-color:rgba(226,232,240,.8)}.border-slate-300{--tw-border-opacity:1;border-color:rgb(203 213 225/var(--tw-border-opacity,1))}.border-slate-500{--tw-border-opacity:1;border-color:rgb(100 116 139/var(--tw-border-opacity,1))}.border-slate-700{--tw-border-opacity:1;border-color:rgb(51 65 85/var(--tw-border-opacity,1))}.border-slate-800{--tw-border-opacity:1;border-color:rgb(30 41 59/var(--tw-border-opacity,1))}.border-violet-200{--tw-border-opacity:1;border-color:rgb(221 214 254/var(--tw-border-opacity,1))}.border-violet-300{--tw-border-opacity:1;border-color:rgb(196 181 253/var(--tw-border-opacity,1))}.border-white\/10{border-color:hsla(0,0%,100%,.1)}.border-white\/15{border-color:hsla(0,0%,100%,.15)}.border-white\/50{border-color:hsla(0,0%,100%,.5)}.bg-\[\#d1fae5\]{--tw-bg-opacity:1;background-color:rgb(209 250 229/var(--tw-bg-opacity,1))}.bg-\[\#dbeafe\]{--tw-bg-opacity:1;background-color:rgb(219 234 254/var(--tw-bg-opacity,1))}.bg-\[\#fef08a\]{--tw-bg-opacity:1;background-color:rgb(254 240 138/var(--tw-bg-opacity,1))}.bg-\[\#fff7ed\]{--tw-bg-opacity:1;background-color:rgb(255 247 237/var(--tw-bg-opacity,1))}.bg-amber-100{--tw-bg-opacity:1;background-color:rgb(254 243 199/var(--tw-bg-opacity,1))}.bg-amber-300{--tw-bg-opacity:1;background-color:rgb(252 211 77/var(--tw-bg-opacity,1))}.bg-amber-400{--tw-bg-opacity:1;background-color:rgb(251 191 36/var(--tw-bg-opacity,1))}.bg-amber-50{--tw-bg-opacity:1;background-color:rgb(255 251 235/var(--tw-bg-opacity,1))}.bg-amber-50\/70{background-color:rgba(255,251,235,.7)}.bg-amber-500{--tw-bg-opacity:1;background-color:rgb(245 158 11/var(--tw-bg-opacity,1))}.bg-blue-300\/60{background-color:rgba(147,197,253,.6)}.bg-blue-50{--tw-bg-opacity:1;background-color:rgb(239 246 255/var(--tw-bg-opacity,1))}.bg-blue-50\/50{background-color:rgba(239,246,255,.5)}.bg-blue-50\/60{background-color:rgba(239,246,255,.6)}.bg-blue-50\/70{background-color:rgba(239,246,255,.7)}.bg-blue-500{--tw-bg-opacity:1;background-color:rgb(59 130 246/var(--tw-bg-opacity,1))}.bg-blue-500\/20{background-color:rgba(59,130,246,.2)}.bg-blue-600{--tw-bg-opacity:1;background-color:rgb(37 99 235/var(--tw-bg-opacity,1))}.bg-emerald-100{--tw-bg-opacity:1;background-color:rgb(209 250 229/var(--tw-bg-opacity,1))}.bg-emerald-50{--tw-bg-opacity:1;background-color:rgb(236 253 245/var(--tw-bg-opacity,1))}.bg-emerald-50\/60{background-color:rgba(236,253,245,.6)}.bg-emerald-50\/70{background-color:rgba(236,253,245,.7)}.bg-emerald-500\/20{background-color:rgba(16,185,129,.2)}.bg-emerald-600{--tw-bg-opacity:1;background-color:rgb(5 150 105/var(--tw-bg-opacity,1))}.bg-emerald-700{--tw-bg-opacity:1;background-color:rgb(4 120 87/var(--tw-bg-opacity,1))}.bg-indigo-50\/70{background-color:rgba(238,242,255,.7)}.bg-indigo-50\/80{background-color:rgba(238,242,255,.8)}.bg-indigo-600{--tw-bg-opacity:1;background-color:rgb(79 70 229/var(--tw-bg-opacity,1))}.bg-orange-100{--tw-bg-opacity:1;background-color:rgb(255 237 213/var(--tw-bg-opacity,1))}.bg-orange-50{--tw-bg-opacity:1;background-color:rgb(255 247 237/var(--tw-bg-opacity,1))}.bg-orange-50\/70{background-color:rgba(255,247,237,.7)}.bg-orange-600{--tw-bg-opacity:1;background-color:rgb(234 88 12/var(--tw-bg-opacity,1))}.bg-red-100{--tw-bg-opacity:1;background-color:rgb(254 226 226/var(--tw-bg-opacity,1))}.bg-red-50{--tw-bg-opacity:1;background-color:rgb(254 242 242/var(--tw-bg-opacity,1))}.bg-red-600{--tw-bg-opacity:1;background-color:rgb(220 38 38/var(--tw-bg-opacity,1))}.bg-slate-100{--tw-bg-opacity:1;background-color:rgb(241 245 249/var(--tw-bg-opacity,1))}.bg-slate-200{--tw-bg-opacity:1;background-color:rgb(226 232 240/var(--tw-bg-opacity,1))}.bg-slate-300{--tw-bg-opacity:1;background-color:rgb(203 213 225/var(--tw-bg-opacity,1))}.bg-slate-50{--tw-bg-opacity:1;background-color:rgb(248 250 252/var(--tw-bg-opacity,1))}.bg-slate-50\/50{background-color:rgba(248,250,252,.5)}.bg-slate-50\/60{background-color:rgba(248,250,252,.6)}.bg-slate-50\/70{background-color:rgba(248,250,252,.7)}.bg-slate-50\/80{background-color:rgba(248,250,252,.8)}.bg-slate-700{--tw-bg-opacity:1;background-color:rgb(51 65 85/var(--tw-bg-opacity,1))}.bg-slate-800{--tw-bg-opacity:1;background-color:rgb(30 41 59/var(--tw-bg-opacity,1))}.bg-slate-900{--tw-bg-opacity:1;background-color:rgb(15 23 42/var(--tw-bg-opacity,1))}.bg-slate-900\/70{background-color:rgba(15,23,42,.7)}.bg-transparent{background-color:transparent}.bg-violet-50{--tw-bg-opacity:1;background-color:rgb(245 243 255/var(--tw-bg-opacity,1))}.bg-violet-600{--tw-bg-opacity:1;background-color:rgb(124 58 237/var(--tw-bg-opacity,1))}.bg-white{--tw-bg-opacity:1;background-color:rgb(255 255 255/var(--tw-bg-opacity,1))}.bg-white\/10{background-color:hsla(0,0%,100%,.1)}.bg-white\/40{background-color:hsla(0,0%,100%,.4)}.bg-gradient-to-b{background-image:linear-gradient(to bottom,var(--tw-gradient-stops))}.bg-gradient-to-br{background-image:linear-gradient(to bottom right,var(--tw-gradient-stops))}.from-blue-600{--tw-gradient-from:#2563eb var(--tw-gradient-from-position);--tw-gradient-to:rgba(37,99,235,0) var(--tw-gradient-to-position);--tw-gradient-stops:var(--tw-gradient-from),var(--tw-gradient-to)}.from-sky-100{--tw-gradient-from:#e0f2fe var(--tw-gradient-from-position);--tw-gradient-to:rgba(224,242,254,0) var(--tw-gradient-to-position);--tw-gradient-stops:var(--tw-gradient-from),var(--tw-gradient-to)}.from-slate-50{--tw-gradient-from:#f8fafc var(--tw-gradient-from-position);--tw-gradient-to:rgba(248,250,252,0) var(--tw-gradient-to-position);--tw-gradient-stops:var(--tw-gradient-from),var(--tw-gradient-to)}.from-slate-900{--tw-gradient-from:#0f172a var(--tw-gradient-from-position);--tw-gradient-to:rgba(15,23,42,0) var(--tw-gradient-to-position);--tw-gradient-stops:var(--tw-gradient-from),var(--tw-gradient-to)}.via-blue-950{--tw-gradient-to:rgba(23,37,84,0) var(--tw-gradient-to-position);--tw-gradient-stops:var(--tw-gradient-from),#172554 var(--tw-gradient-via-position),var(--tw-gradient-to)}.via-sky-200{--tw-gradient-to:rgba(186,230,253,0) var(--tw-gradient-to-position);--tw-gradient-stops:var(--tw-gradient-from),#bae6fd var(--tw-gradient-via-position),var(--tw-gradient-to)}.to-blue-300{--tw-gradient-to:#93c5fd var(--tw-gradient-to-position)}.to-blue-800{--tw-gradient-to:#1e40af var(--tw-gradient-to-position)}.to-slate-200\/80{--tw-gradient-to:rgba(226,232,240,.8) var(--tw-gradient-to-position)}.to-slate-900{--tw-gradient-to:#0f172a var(--tw-gradient-to-position)}.p-0\.5{padding:.125rem}.p-1\.5{padding:.375rem}.p-2{padding:.5rem}.p-2\.5{padding:.625rem}.p-3{padding:.75rem}.p-3\.5{padding:.875rem}.p-4{padding:1rem}.p-5{padding:1.25rem}.px-1{padding-left:.25rem;padding-right:.25rem}.px-1\.5{padding-left:.375rem;padding-right:.375rem}.px-2{padding-left:.5rem;padding-right:.5rem}.px-2\.5{padding-left:.625rem;padding-right:.625rem}.px-3{padding-left:.75rem;padding-right:.75rem}.px-3\.5{padding-left:.875rem;padding-right:.875rem}.px-4{padding-left:1rem;padding-right:1rem}.py-0\.5{padding-top:.125rem;padding-bottom:.125rem}.py-1{padding-top:.25rem;padding-bottom:.25rem}.py-1\.5{padding-top:.375rem;padding-bottom:.375rem}.py-2{padding-top:.5rem;padding-bottom:.5rem}.py-2\.5{padding-top:.625rem;padding-bottom:.625rem}.py-6{padding-top:1.5rem;padding-bottom:1.5rem}.pb-2{padding-bottom:.5rem}.pb-4{padding-bottom:1rem}.pl-5{padding-left:1.25rem}.pt-0\.5{padding-top:.125rem}.pt-1{padding-top:.25rem}.pt-2{padding-top:.5rem}.pt-2\.5{padding-top:.625rem}.pt-3{padding-top:.75rem}.pt-5{padding-top:1.25rem}.text-left{text-align:left}.text-center{text-align:center}.text-right{text-align:right}.font-mono{font-family:ui-monospace,SFMono-Regular,Menlo,Monaco,Consolas,Liberation Mono,Courier New,monospace}.text-2xl{font-size:1.5rem;line-height:2rem}.text-\[10px\]{font-size:10px}.text-\[11\.5px\]{font-size:11.5px}.text-\[11px\]{font-size:11px}.text-base{font-size:1rem;line-height:1.5rem}.text-lg{font-size:1.125rem;line-height:1.75rem}.text-sm{font-size:.875rem;line-height:1.25rem}.text-xl{font-size:1.25rem;line-height:1.75rem}.text-xs{font-size:.75rem;line-height:1rem}.font-bold{font-weight:700}.font-extrabold{font-weight:800}.font-medium{font-weight:500}.font-normal{font-weight:400}.font-semibold{font-weight:600}.uppercase{text-transform:uppercase}.leading-relaxed{line-height:1.625}.leading-snug{line-height:1.375}.tracking-tight{letter-spacing:-.025em}.tracking-wide{letter-spacing:.025em}.tracking-wider{letter-spacing:.05em}.text-amber-300{--tw-text-opacity:1;color:rgb(252 211 77/var(--tw-text-opacity,1))}.text-amber-800{--tw-text-opacity:1;color:rgb(146 64 14/var(--tw-text-opacity,1))}.text-amber-900{--tw-text-opacity:1;color:rgb(120 53 15/var(--tw-text-opacity,1))}.text-amber-950{--tw-text-opacity:1;color:rgb(69 26 3/var(--tw-text-opacity,1))}.text-blue-200{--tw-text-opacity:1;color:rgb(191 219 254/var(--tw-text-opacity,1))}.text-blue-300{--tw-text-opacity:1;color:rgb(147 197 253/var(--tw-text-opacity,1))}.text-blue-700{--tw-text-opacity:1;color:rgb(29 78 216/var(--tw-text-opacity,1))}.text-blue-800{--tw-text-opacity:1;color:rgb(30 64 175/var(--tw-text-opacity,1))}.text-blue-900{--tw-text-opacity:1;color:rgb(30 58 138/var(--tw-text-opacity,1))}.text-blue-950{--tw-text-opacity:1;color:rgb(23 37 84/var(--tw-text-opacity,1))}.text-emerald-200{--tw-text-opacity:1;color:rgb(167 243 208/var(--tw-text-opacity,1))}.text-emerald-300{--tw-text-opacity:1;color:rgb(110 231 183/var(--tw-text-opacity,1))}.text-emerald-700{--tw-text-opacity:1;color:rgb(4 120 87/var(--tw-text-opacity,1))}.text-emerald-800{--tw-text-opacity:1;color:rgb(6 95 70/var(--tw-text-opacity,1))}.text-emerald-900{--tw-text-opacity:1;color:rgb(6 78 59/var(--tw-text-opacity,1))}.text-emerald-950{--tw-text-opacity:1;color:rgb(2 44 34/var(--tw-text-opacity,1))}.text-indigo-700{--tw-text-opacity:1;color:rgb(67 56 202/var(--tw-text-opacity,1))}.text-indigo-900{--tw-text-opacity:1;color:rgb(49 46 129/var(--tw-text-opacity,1))}.text-orange-700{--tw-text-opacity:1;color:rgb(194 65 12/var(--tw-text-opacity,1))}.text-orange-900{--tw-text-opacity:1;color:rgb(124 45 18/var(--tw-text-opacity,1))}.text-orange-950{--tw-text-opacity:1;color:rgb(67 20 7/var(--tw-text-opacity,1))}.text-red-600{--tw-text-opacity:1;color:rgb(220 38 38/var(--tw-text-opacity,1))}.text-red-700{--tw-text-opacity:1;color:rgb(185 28 28/var(--tw-text-opacity,1))}.text-red-800{--tw-text-opacity:1;color:rgb(153 27 27/var(--tw-text-opacity,1))}.text-red-900{--tw-text-opacity:1;color:rgb(127 29 29/var(--tw-text-opacity,1))}.text-sky-300{--tw-text-opacity:1;color:rgb(125 211 252/var(--tw-text-opacity,1))}.text-slate-100{--tw-text-opacity:1;color:rgb(241 245 249/var(--tw-text-opacity,1))}.text-slate-200{--tw-text-opacity:1;color:rgb(226 232 240/var(--tw-text-opacity,1))}.text-slate-300{--tw-text-opacity:1;color:rgb(203 213 225/var(--tw-text-opacity,1))}.text-slate-400{--tw-text-opacity:1;color:rgb(148 163 184/var(--tw-text-opacity,1))}.text-slate-500{--tw-text-opacity:1;color:rgb(100 116 139/var(--tw-text-opacity,1))}.text-slate-600{--tw-text-opacity:1;color:rgb(71 85 105/var(--tw-text-opacity,1))}.text-slate-700{--tw-text-opacity:1;color:rgb(51 65 85/var(--tw-text-opacity,1))}.text-slate-800{--tw-text-opacity:1;color:rgb(30 41 59/var(--tw-text-opacity,1))}.text-slate-900{--tw-text-opacity:1;color:rgb(15 23 42/var(--tw-text-opacity,1))}.text-violet-800{--tw-text-opacity:1;color:rgb(91 33 182/var(--tw-text-opacity,1))}.text-violet-900{--tw-text-opacity:1;color:rgb(76 29 149/var(--tw-text-opacity,1))}.text-white{--tw-text-opacity:1;color:rgb(255 255 255/var(--tw-text-opacity,1))}.underline{text-decoration-line:underline}.decoration-emerald-500\/60{text-decoration-color:rgba(16,185,129,.6)}.decoration-sky-500\/60{text-decoration-color:rgba(14,165,233,.6)}.antialiased{-webkit-font-smoothing:antialiased;-moz-osx-font-smoothing:grayscale}.accent-violet-600{accent-color:#7c3aed}.opacity-25{opacity:.25}.opacity-40{opacity:.4}.opacity-75{opacity:.75}.opacity-95{opacity:.95}.shadow{--tw-shadow:0 1px 3px 0 rgba(0,0,0,.1),0 1px 2px -1px rgba(0,0,0,.1);--tw-shadow-colored:0 1px 3px 0 var(--tw-shadow-color),0 1px 2px -1px var(--tw-shadow-color)}.shadow,.shadow-\[0_0_6px_rgba\(252\2c 211\2c 77\2c 0\.9\)\]{box-shadow:var(--tw-ring-offset-shadow,0 0 #0000),var(--tw-ring-shadow,0 0 #0000),var(--tw-shadow)}.shadow-\[0_0_6px_rgba\(252\2c 211\2c 77\2c 0\.9\)\]{--tw-shadow:0 0 6px rgba(252,211,77,.9);--tw-shadow-colored:0 0 6px var(--tw-shadow-color)}.shadow-inner{--tw-shadow:inset 0 2px 4px 0 rgba(0,0,0,.05);--tw-shadow-colored:inset 0 2px 4px 0 var(--tw-shadow-color)}.shadow-inner,.shadow-lg{box-shadow:var(--tw-ring-offset-shadow,0 0 #0000),var(--tw-ring-shadow,0 0 #0000),var(--tw-shadow)}.shadow-lg{--tw-shadow:0 10px 15px -3px rgba(0,0,0,.1),0 4px 6px -4px rgba(0,0,0,.1);--tw-shadow-colored:0 10px 15px -3px var(--tw-shadow-color),0 4px 6px -4px var(--tw-shadow-color)}.shadow-md{--tw-shadow:0 4px 6px -1px rgba(0,0,0,.1),0 2px 4px -2px rgba(0,0,0,.1);--tw-shadow-colored:0 4px 6px -1px var(--tw-shadow-color),0 2px 4px -2px var(--tw-shadow-color)}.shadow-md,.shadow-sm{box-shadow:var(--tw-ring-offset-shadow,0 0 #0000),var(--tw-ring-shadow,0 0 #0000),var(--tw-shadow)}.shadow-sm{--tw-shadow:0 1px 2px 0 rgba(0,0,0,.05);--tw-shadow-colored:0 1px 2px 0 var(--tw-shadow-color)}.shadow-xl{--tw-shadow:0 20px 25px -5px rgba(0,0,0,.1),0 8px 10px -6px rgba(0,0,0,.1);--tw-shadow-colored:0 20px 25px -5px var(--tw-shadow-color),0 8px 10px -6px var(--tw-shadow-color);box-shadow:var(--tw-ring-offset-shadow,0 0 #0000),var(--tw-ring-shadow,0 0 #0000),var(--tw-shadow)}.outline{outline-style:solid}.filter{filter:var(--tw-blur) var(--tw-brightness) var(--tw-contrast) var(--tw-grayscale) var(--tw-hue-rotate) var(--tw-invert) var(--tw-saturate) var(--tw-sepia) var(--tw-drop-shadow)}.transition{transition-property:color,background-color,border-color,text-decoration-color,fill,stroke,opacity,box-shadow,transform,filter,-webkit-backdrop-filter;transition-property:color,background-color,border-color,text-decoration-color,fill,stroke,opacity,box-shadow,transform,filter,backdrop-filter;transition-property:color,background-color,border-color,text-decoration-color,fill,stroke,opacity,box-shadow,transform,filter,backdrop-filter,-webkit-backdrop-filter;transition-timing-function:cubic-bezier(.4,0,.2,1);transition-duration:.15s}.transition-all{transition-property:all;transition-timing-function:cubic-bezier(.4,0,.2,1);transition-duration:.15s}.transition-colors{transition-property:color,background-color,border-color,text-decoration-color,fill,stroke;transition-timing-function:cubic-bezier(.4,0,.2,1);transition-duration:.15s}.transition-transform{transition-property:transform;transition-timing-function:cubic-bezier(.4,0,.2,1);transition-duration:.15s}.duration-200{transition-duration:.2s}.selection\:bg-blue-100 ::-moz-selection{--tw-bg-opacity:1;background-color:rgb(219 234 254/var(--tw-bg-opacity,1))}.selection\:bg-blue-100 ::selection{--tw-bg-opacity:1;background-color:rgb(219 234 254/var(--tw-bg-opacity,1))}.selection\:text-blue-900 ::-moz-selection{--tw-text-opacity:1;color:rgb(30 58 138/var(--tw-text-opacity,1))}.selection\:text-blue-900 ::selection{--tw-text-opacity:1;color:rgb(30 58 138/var(--tw-text-opacity,1))}.selection\:bg-blue-100::-moz-selection{--tw-bg-opacity:1;background-color:rgb(219 234 254/var(--tw-bg-opacity,1))}.selection\:bg-blue-100::selection{--tw-bg-opacity:1;background-color:rgb(219 234 254/var(--tw-bg-opacity,1))}.selection\:text-blue-900::-moz-selection{--tw-text-opacity:1;color:rgb(30 58 138/var(--tw-text-opacity,1))}.selection\:text-blue-900::selection{--tw-text-opacity:1;color:rgb(30 58 138/var(--tw-text-opacity,1))}.last\:border-none:last-child{border-style:none}.hover\:border-amber-300:hover{--tw-border-opacity:1;border-color:rgb(252 211 77/var(--tw-border-opacity,1))}.hover\:border-blue-300:hover{--tw-border-opacity:1;border-color:rgb(147 197 253/var(--tw-border-opacity,1))}.hover\:border-emerald-300:hover{--tw-border-opacity:1;border-color:rgb(110 231 183/var(--tw-border-opacity,1))}.hover\:border-indigo-300:hover{--tw-border-opacity:1;border-color:rgb(165 180 252/var(--tw-border-opacity,1))}.hover\:border-indigo-400:hover{--tw-border-opacity:1;border-color:rgb(129 140 248/var(--tw-border-opacity,1))}.hover\:border-indigo-700:hover{--tw-border-opacity:1;border-color:rgb(67 56 202/var(--tw-border-opacity,1))}.hover\:bg-amber-100\/90:hover{background-color:hsla(48,96%,89%,.9)}.hover\:bg-amber-200:hover{--tw-bg-opacity:1;background-color:rgb(253 230 138/var(--tw-bg-opacity,1))}.hover\:bg-blue-100:hover{--tw-bg-opacity:1;background-color:rgb(219 234 254/var(--tw-bg-opacity,1))}.hover\:bg-blue-100\/90:hover{background-color:rgba(219,234,254,.9)}.hover\:bg-blue-50:hover{--tw-bg-opacity:1;background-color:rgb(239 246 255/var(--tw-bg-opacity,1))}.hover\:bg-blue-50\/50:hover{background-color:rgba(239,246,255,.5)}.hover\:bg-blue-50\/70:hover{background-color:rgba(239,246,255,.7)}.hover\:bg-blue-50\/80:hover{background-color:rgba(239,246,255,.8)}.hover\:bg-blue-500:hover{--tw-bg-opacity:1;background-color:rgb(59 130 246/var(--tw-bg-opacity,1))}.hover\:bg-blue-700:hover{--tw-bg-opacity:1;background-color:rgb(29 78 216/var(--tw-bg-opacity,1))}.hover\:bg-emerald-100\/90:hover{background-color:rgba(209,250,229,.9)}.hover\:bg-emerald-50:hover{--tw-bg-opacity:1;background-color:rgb(236 253 245/var(--tw-bg-opacity,1))}.hover\:bg-emerald-50\/50:hover{background-color:rgba(236,253,245,.5)}.hover\:bg-emerald-50\/70:hover{background-color:rgba(236,253,245,.7)}.hover\:bg-emerald-700:hover{--tw-bg-opacity:1;background-color:rgb(4 120 87/var(--tw-bg-opacity,1))}.hover\:bg-indigo-100:hover{--tw-bg-opacity:1;background-color:rgb(224 231 255/var(--tw-bg-opacity,1))}.hover\:bg-indigo-100\/90:hover{background-color:rgba(224,231,255,.9)}.hover\:bg-indigo-50\/70:hover{background-color:rgba(238,242,255,.7)}.hover\:bg-orange-700:hover{--tw-bg-opacity:1;background-color:rgb(194 65 12/var(--tw-bg-opacity,1))}.hover\:bg-red-50:hover{--tw-bg-opacity:1;background-color:rgb(254 242 242/var(--tw-bg-opacity,1))}.hover\:bg-slate-100:hover{--tw-bg-opacity:1;background-color:rgb(241 245 249/var(--tw-bg-opacity,1))}.hover\:bg-slate-200:hover{--tw-bg-opacity:1;background-color:rgb(226 232 240/var(--tw-bg-opacity,1))}.hover\:bg-slate-50:hover{--tw-bg-opacity:1;background-color:rgb(248 250 252/var(--tw-bg-opacity,1))}.hover\:bg-slate-50\/80:hover{background-color:rgba(248,250,252,.8)}.hover\:bg-slate-50\/90:hover{background-color:rgba(248,250,252,.9)}.hover\:bg-slate-800:hover{--tw-bg-opacity:1;background-color:rgb(30 41 59/var(--tw-bg-opacity,1))}.hover\:bg-violet-600:hover{--tw-bg-opacity:1;background-color:rgb(124 58 237/var(--tw-bg-opacity,1))}.hover\:bg-white\/20:hover{background-color:hsla(0,0%,100%,.2)}.hover\:text-blue-700:hover{--tw-text-opacity:1;color:rgb(29 78 216/var(--tw-text-opacity,1))}.hover\:text-blue-800:hover{--tw-text-opacity:1;color:rgb(30 64 175/var(--tw-text-opacity,1))}.hover\:text-slate-800:hover{--tw-text-opacity:1;color:rgb(30 41 59/var(--tw-text-opacity,1))}.hover\:text-white:hover{--tw-text-opacity:1;color:rgb(255 255 255/var(--tw-text-opacity,1))}.hover\:shadow-sm:hover{--tw-shadow:0 1px 2px 0 rgba(0,0,0,.05);--tw-shadow-colored:0 1px 2px 0 var(--tw-shadow-color);box-shadow:var(--tw-ring-offset-shadow,0 0 #0000),var(--tw-ring-shadow,0 0 #0000),var(--tw-shadow)}.focus\:border-blue-500:focus{--tw-border-opacity:1;border-color:rgb(59 130 246/var(--tw-border-opacity,1))}.focus\:bg-blue-50:focus{--tw-bg-opacity:1;background-color:rgb(239 246 255/var(--tw-bg-opacity,1))}.focus\:outline-none:focus{outline:2px solid transparent;outline-offset:2px}.focus\:ring-2:focus{--tw-ring-offset-shadow:var(--tw-ring-inset) 0 0 0 var(--tw-ring-offset-width) var(--tw-ring-offset-color);--tw-ring-shadow:var(--tw-ring-inset) 0 0 0 calc(2px + var(--tw-ring-offset-width)) var(--tw-ring-color);box-shadow:var(--tw-ring-offset-shadow),var(--tw-ring-shadow),var(--tw-shadow,0 0 #0000)}.focus\:ring-blue-100:focus{--tw-ring-opacity:1;--tw-ring-color:rgb(219 234 254/var(--tw-ring-opacity,1))}.disabled\:cursor-not-allowed:disabled{cursor:not-allowed}.disabled\:opacity-30:disabled{opacity:.3}.disabled\:opacity-40:disabled{opacity:.4}.group[open] .group-open\:rotate-180{--tw-rotate:180deg;transform:translate(var(--tw-translate-x),var(--tw-translate-y)) rotate(var(--tw-rotate)) skewX(var(--tw-skew-x)) skewY(var(--tw-skew-y)) scaleX(var(--tw-scale-x)) scaleY(var(--tw-scale-y))}@media (min-width:640px){.sm\:right-7{right:1.75rem}.sm\:flex{display:flex}.sm\:w-24{width:6rem}.sm\:grid-cols-2{grid-template-columns:repeat(2,minmax(0,1fr))}.sm\:flex-row{flex-direction:row}.sm\:flex-wrap{flex-wrap:wrap}.sm\:items-center{align-items:center}.sm\:p-4{padding:1rem}.sm\:p-6{padding:1.5rem}.sm\:px-6{padding-left:1.5rem;padding-right:1.5rem}.sm\:py-8{padding-top:2rem;padding-bottom:2rem}.sm\:text-left{text-align:left}.sm\:text-2xl{font-size:1.5rem;line-height:2rem}.sm\:text-3xl{font-size:1.875rem;line-height:2.25rem}.sm\:text-base{font-size:1rem;line-height:1.5rem}.sm\:text-lg{font-size:1.125rem;line-height:1.75rem}.sm\:text-sm{font-size:.875rem;line-height:1.25rem}.sm\:text-xl{font-size:1.25rem;line-height:1.75rem}}@media (min-width:768px){.md\:inline{display:inline}.md\:flex-row{flex-direction:row}.md\:items-center{align-items:center}}@media (min-width:1024px){.lg\:absolute{position:absolute}.lg\:right-8{right:2rem}.lg\:z-20{z-index:20}.lg\:col-span-4{grid-column:span 4/span 4}.lg\:col-span-5{grid-column:span 5/span 5}.lg\:col-span-7{grid-column:span 7/span 7}.lg\:col-span-8{grid-column:span 8/span 8}.lg\:w-\[680px\]{width:680px}.lg\:grid-cols-12{grid-template-columns:repeat(12,minmax(0,1fr))}.lg\:grid-cols-2{grid-template-columns:repeat(2,minmax(0,1fr))}.lg\:grid-cols-4{grid-template-columns:repeat(4,minmax(0,1fr))}.lg\:flex-row{flex-direction:row}.lg\:items-center{align-items:center}.lg\:justify-between{justify-content:space-between}.lg\:px-8{padding-left:2rem;padding-right:2rem}}</style>
+  <!-- Google Fonts: Pretendard / Noto Sans KR / Inter / JetBrains Mono -->
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&family=JetBrains+Mono:wght@400;600;700&family=Noto+Sans+KR:wght@400;500;600;700;800&display=swap" rel="stylesheet" />
+  <style>
+    :root {
+      --font-sans: 'Noto Sans KR', 'Inter', 'Malgun Gothic', 'Apple SD Gothic Neo', 'NanumGothic', system-ui, -apple-system, sans-serif;
+      --font-mono: 'JetBrains Mono', ui-monospace, SFMono-Regular, Menlo, monospace;
+      --cur-bg: #fef08a;
+      --cur-ring: #ca8a04;
+      --ex-bg: #dbeafe;
+      --ex-ring: #2563eb;
+      --in-bg: #d1fae5;
+      --in-ring: #059669;
+      --path-ring: #ea580c;
+      --init-bg: #f1f5f9;
+    }
+
+    body {
+      font-family: var(--font-sans);
+      background-color: #f8fafc;
+      color: #0f172a;
+      overflow-x: hidden;
+    }
+
+    code, pre, .font-mono {
+      font-family: var(--font-mono);
+    }
+
+    /* DP Table Styling & Cell Highlights */
+    .dp-table {
+      border-collapse: separate;
+      border-spacing: 0;
+      font-variant-numeric: tabular-nums;
+    }
+    .dp-table th, .dp-table td {
+      border-right: 1px solid #e2e8f0;
+      border-bottom: 1px solid #e2e8f0;
+      min-width: 40px;
+      height: 36px;
+      text-align: center;
+      padding: 2px 6px;
+      transition: background-color 0.2s ease, transform 0.2s ease, box-shadow 0.2s ease;
+    }
+    .dp-table thead th {
+      position: sticky;
+      top: 0;
+      z-index: 10;
+      background-color: #f1f5f9;
+      border-top: 1px solid #e2e8f0;
+      font-weight: 700;
+      color: #334155;
+    }
+    .dp-table th.row-head {
+      position: sticky;
+      left: 0;
+      z-index: 11;
+      background-color: #f8fafc;
+      border-left: 1px solid #e2e8f0;
+      text-align: left;
+      white-space: nowrap;
+      padding: 4px 10px;
+      font-weight: 600;
+    }
+    .dp-table thead th.row-head {
+      z-index: 12;
+      background-color: #e2e8f0;
+    }
+    .dp-table td.init {
+      background-color: var(--init-bg);
+      color: #64748b;
+    }
+    .dp-table td.pending {
+      color: #cbd5e1;
+      background-color: #ffffff;
+    }
+    .dp-table td.ex {
+      background-color: var(--ex-bg) !important;
+      box-shadow: inset 0 0 0 2px var(--ex-ring);
+      font-weight: 700;
+      color: #1e3a8a;
+    }
+    .dp-table td.in {
+      background-color: var(--in-bg) !important;
+      box-shadow: inset 0 0 0 2px var(--in-ring);
+      font-weight: 700;
+      color: #065f46;
+    }
+    .dp-table td.cur {
+      background-color: var(--cur-bg) !important;
+      box-shadow: inset 0 0 0 2.5px var(--cur-ring), 0 0 0 3px rgba(250, 204, 21, 0.35);
+      font-weight: 800;
+      color: #713f12;
+      position: relative;
+      z-index: 5;
+    }
+    .dp-table td.path {
+      box-shadow: inset 0 0 0 2.5px var(--path-ring);
+      font-weight: 800;
+      background-color: #fff7ed;
+    }
+    .dp-table td.final {
+      background-color: #ffedd5 !important;
+      color: #c2410c;
+      box-shadow: inset 0 0 0 3px var(--path-ring), 0 0 12px rgba(234, 88, 12, 0.35);
+    }
+    .dp-table tr.taken th.row-head {
+      background-color: #fff7ed;
+      color: #c2410c;
+    }
+    .dp-table td.clickable {
+      cursor: pointer;
+    }
+    .dp-table td.clickable:hover {
+      outline: 2px solid #2563eb;
+      outline-offset: -2px;
+      z-index: 6;
+    }
+
+    /* Animations */
+    @keyframes popCell {
+      0% { transform: scale(0.75); }
+      70% { transform: scale(1.08); }
+      100% { transform: scale(1); }
+    }
+    .anim-pop {
+      animation: popCell 0.32s cubic-bezier(0.22, 1, 0.36, 1);
+    }
+
+    @keyframes dropCargo {
+      0% { transform: translateY(-32px) scale(0.95); opacity: 0; }
+      75% { transform: translateY(3px); opacity: 1; }
+      100% { transform: translateY(0) scale(1); }
+    }
+    .cargo-drop {
+      animation: dropCargo 0.35s cubic-bezier(0.22, 1, 0.36, 1) both;
+    }
+
+    @keyframes shakeContainer {
+      0%, 100% { transform: translateX(0); }
+      20%, 60% { transform: translateX(-6px); }
+      40%, 80% { transform: translateX(6px); }
+    }
+    .container-shake {
+      animation: shakeContainer 0.42s ease-in-out;
+    }
+
+    @keyframes truckBounce {
+      0%, 100% { transform: translateY(0); }
+      35% { transform: translateY(3px); }
+      70% { transform: translateY(-1.5px); }
+    }
+    .truck-bounce {
+      animation: truckBounce 0.35s ease-out;
+    }
+
+    .truck-road {
+      background: repeating-linear-gradient(
+        90deg,
+        #94a3b8 0px,
+        #94a3b8 20px,
+        transparent 20px,
+        transparent 34px
+      );
+    }
+
+    @keyframes slideFade {
+      from { opacity: 0; transform: translateY(6px); }
+      to { opacity: 1; transform: translateY(0); }
+    }
+    .anim-slide {
+      animation: slideFade 0.25s ease-out;
+    }
+
+    .overflow-stripes {
+      background: repeating-linear-gradient(
+        45deg,
+        rgba(220, 38, 38, 0.16) 0px,
+        rgba(220, 38, 38, 0.16) 8px,
+        rgba(220, 38, 38, 0.05) 8px,
+        rgba(220, 38, 38, 0.05) 16px
+      );
+    }
+
+    /* Card Hover Color Transitions */
+    main section {
+      transition: background-color 0.22s ease, border-color 0.22s ease, box-shadow 0.22s ease;
+    }
+    main section:hover {
+      background-color: #f4f8ff;
+      border-color: #93c5fd;
+      box-shadow: 0 10px 24px -6px rgba(37, 99, 235, 0.1);
+    }
+    main section#sec-lab:hover {
+      background-color: #f2fbf7;
+      border-color: #6ee7b7;
+      box-shadow: 0 10px 24px -6px rgba(5, 150, 105, 0.1);
+    }
+
+    /* Card 5 Comparison Bar Graph Hover Glow */
+    @keyframes barShineSweep {
+      0% { transform: translateX(-120%) skewX(-20deg); }
+      100% { transform: translateX(260%) skewX(-20deg); }
+    }
+    .compare-bar-row {
+      padding: 6px 8px;
+      margin: -6px -8px;
+      border-radius: 12px;
+      transition: background-color 0.2s ease;
+    }
+    .compare-bar-row:hover {
+      background-color: rgba(255, 255, 255, 0.85);
+    }
+    .compare-bar-track {
+      position: relative;
+      transition: transform 0.25s cubic-bezier(0.22, 1, 0.36, 1), box-shadow 0.25s ease, background-color 0.25s ease;
+    }
+    .compare-bar-row:hover .compare-bar-track,
+    .compare-bar-track:hover {
+      transform: scaleY(1.2);
+    }
+    .compare-bar-fill {
+      position: relative;
+      overflow: hidden;
+      transition: width 0.5s ease, filter 0.25s ease, box-shadow 0.25s ease;
+    }
+    .compare-bar-fill::after {
+      content: '';
+      position: absolute;
+      top: 0;
+      bottom: 0;
+      left: 0;
+      width: 45%;
+      background: linear-gradient(90deg, transparent, rgba(255, 255, 255, 0.65), transparent);
+      transform: translateX(-120%) skewX(-20deg);
+      pointer-events: none;
+    }
+    .compare-bar-row:hover .compare-bar-fill::after,
+    .compare-bar-track:hover .compare-bar-fill::after {
+      animation: barShineSweep 0.85s ease-out;
+    }
+    .compare-bar-row:hover .compare-bar-fill,
+    .compare-bar-track:hover .compare-bar-fill {
+      filter: brightness(1.16) saturate(1.2);
+    }
+    .compare-bar-row:hover .glow-indigo,
+    .compare-bar-track:hover .glow-indigo {
+      box-shadow: 0 0 12px rgba(79, 70, 229, 0.85), 0 0 24px rgba(99, 102, 241, 0.5);
+    }
+    .compare-bar-row:hover .glow-amber,
+    .compare-bar-track:hover .glow-amber {
+      box-shadow: 0 0 12px rgba(245, 158, 11, 0.9), 0 0 24px rgba(251, 191, 36, 0.55);
+    }
+    .compare-bar-row:hover .glow-emerald,
+    .compare-bar-track:hover .glow-emerald {
+      box-shadow: 0 0 12px rgba(16, 185, 129, 0.85), 0 0 24px rgba(52, 211, 153, 0.55);
+    }
+    .compare-bar-row.glow-wrap-indigo:hover .compare-bar-track {
+      box-shadow: 0 0 14px rgba(99, 102, 241, 0.35);
+    }
+    .compare-bar-row.glow-wrap-amber:hover .compare-bar-track {
+      box-shadow: 0 0 14px rgba(245, 158, 11, 0.4);
+    }
+    .compare-bar-row.glow-wrap-emerald:hover .compare-bar-track {
+      box-shadow: 0 0 14px rgba(16, 185, 129, 0.35);
+    }
+
+    @media (prefers-reduced-motion: reduce) {
+      *, *::before, *::after {
+        animation: none !important;
+        transition: none !important;
+      }
+    }
+  </style>
+</head>
+<body class="antialiased selection:bg-blue-100 selection:text-blue-900">
+
+  <!-- Top Navigation / Hero Header -->
+  <header class="bg-gradient-to-br from-slate-900 via-blue-950 to-slate-900 text-white border-b border-slate-800 shadow-lg">
+    <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-6 sm:py-8">
+      <!-- Team Information Banner -->
+      <div class="mb-5 pb-4 border-b border-white/15 flex flex-col gap-1">
+        <div class="text-sm sm:text-base font-extrabold text-amber-300 tracking-tight">
+          팀명: 주원goat
+        </div>
+        <div class="text-xs sm:text-sm font-semibold text-white">
+          팀장: 강주원
+        </div>
+        <div class="text-xs sm:text-sm text-slate-300">
+          팀원: 여종화, 홍지후, 김다경, 김현수
+        </div>
+      </div>
+
+      <div class="flex flex-col lg:flex-row lg:items-center lg:justify-between gap-4">
+        <div>
+          <div class="flex flex-wrap items-center gap-2 mb-2">
+            <span class="inline-flex items-center px-2.5 py-0.5 rounded-full text-xs font-semibold bg-blue-500/20 text-blue-200 border border-blue-400/30">
+              Industry Algorithm Lab 2
+            </span>
+            <span class="inline-flex items-center px-2.5 py-0.5 rounded-full text-xs font-semibold bg-emerald-500/20 text-emerald-200 border border-emerald-400/30">
+              0/1 Knapsack · Dynamic Programming
+            </span>
+            <span class="inline-flex items-center px-2.5 py-0.5 rounded-full text-xs font-medium bg-slate-800 text-slate-300 border border-slate-700">
+              산학연계 프로젝트 시뮬레이터
+            </span>
+          </div>
+          <h1 id="hero-title" class="text-2xl sm:text-3xl font-extrabold tracking-tight text-white">
+            🚚 1톤 트럭 적재 최적화 시뮬레이터
+          </h1>
+          <p id="hero-subtitle" class="mt-1.5 text-sm sm:text-base text-slate-300 max-w-3xl leading-relaxed">
+            제한된 적재 용량 안에서 총 운송 수익이 최대가 되는 화물 조합을 찾습니다. 직접 조합을 골라 본 뒤, <strong>동적 계획법(DP)</strong>의 단계별 표 계산 과정과 <strong>비율 기준 탐욕법</strong>의 차이를 체험해 보세요.
+          </p>
+        </div>
+
+        <!-- Quick Utility Actions -->
+        <div class="flex flex-wrap items-center gap-2 shrink-0">
+          <button type="button" id="btn-copy-report" class="inline-flex items-center gap-1.5 px-3.5 py-2.5 rounded-xl text-xs sm:text-sm font-semibold bg-white/10 hover:bg-white/20 text-white border border-white/15 transition cursor-pointer">
+            <span>📋</span>
+            <span>보고서용 검증 요약 복사</span>
+          </button>
+          <a href="#sec-lab" class="inline-flex items-center gap-1.5 px-3.5 py-2.5 rounded-xl text-xs sm:text-sm font-semibold bg-blue-600 hover:bg-blue-500 text-white shadow-sm transition">
+            <span>🧪</span>
+            <span>검증 실험실 바로가기</span>
+          </a>
+        </div>
+      </div>
+
+      <!-- Industry Scenario Switcher -->
+      <div class="mt-6 pt-5 border-t border-white/10">
+        <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-3">
+          <span class="text-xs font-semibold uppercase tracking-wider text-blue-300">
+            STEP 1 · 산업 시나리오 전환 (동일한 0/1 냅색 모델 적용)
+          </span>
+          <div id="scenario-tabs" class="grid grid-cols-2 sm:flex sm:flex-wrap gap-2" role="tablist" aria-label="산업 시나리오 선택">
+            <!-- Populated by JS -->
+          </div>
+        </div>
+      </div>
+    </div>
+  </header>
+
+  <main class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-6 space-y-6">
+
+    <!-- Section 0: Scenario Definition & Simplification Assumptions -->
+    <section class="bg-white rounded-2xl border border-slate-200 shadow-sm p-5 sm:p-6" aria-labelledby="sec-scenario-heading">
+      <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-2 mb-4">
+        <h2 id="sec-scenario-heading" class="text-base sm:text-lg font-bold text-slate-900 flex items-center gap-2">
+          <span class="w-7 h-7 rounded-lg bg-blue-50 text-blue-700 border border-blue-200 inline-flex items-center justify-center text-sm font-extrabold">0</span>
+          <span id="scenario-box-title">산업 시나리오 정의 및 단순화 가정</span>
+        </h2>
+        <span class="text-xs text-slate-500 bg-slate-100 px-2.5 py-1 rounded-full font-medium">
+          교육용 단일 제약 모델 · 가상 학습 데이터
+        </span>
+      </div>
+
+      <div id="scenario-cards" class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-3">
+        <!-- Populated by JS -->
+      </div>
+
+      <div class="mt-4 pt-3 border-t border-slate-100 flex flex-col sm:flex-row sm:items-center justify-between gap-2 text-xs sm:text-sm text-slate-600">
+        <p id="scenario-assumption">
+          <strong>단순화 가정:</strong> 실제 물류의 부피·배송 기한·운송 경로 등은 제외하고 <strong>무게 한 가지 자원 제한</strong>과 <strong>항목별 고정 가치</strong>만 반영합니다.
+        </p>
+        <details class="group shrink-0">
+          <summary class="cursor-pointer font-semibold text-blue-700 hover:text-blue-800 list-none inline-flex items-center gap-1">
+            <span>4대 산업 적용 비교표 보기</span>
+            <span class="transition-transform group-open:rotate-180">▾</span>
+          </summary>
+          <div class="mt-3 lg:absolute lg:right-8 lg:z-20 lg:w-[680px] bg-white border border-slate-200 rounded-xl shadow-xl p-4 overflow-x-auto">
+            <table class="w-full text-xs text-left border-collapse">
+              <thead>
+                <tr class="bg-slate-50 text-slate-700 border-b border-slate-200">
+                  <th class="p-2 font-bold">산업 분야</th>
+                  <th class="p-2 font-bold">자원 제한 (W)</th>
+                  <th class="p-2 font-bold">선택 대상 (항목)</th>
+                  <th class="p-2 font-bold">최대화할 가치</th>
+                  <th class="p-2 font-bold">현실 추가 제약</th>
+                </tr>
+              </thead>
+              <tbody class="divide-y divide-slate-100">
+                <tr class="bg-blue-50/50">
+                  <td class="p-2 font-bold text-blue-800">물류·운송</td>
+                  <td class="p-2">트럭 적재 무게</td>
+                  <td class="p-2">배송 화물</td>
+                  <td class="p-2">운송 수익 / 우선순위</td>
+                  <td class="p-2 text-slate-500">부피(CBM), 배송 기한, 다중 차량</td>
+                </tr>
+                <tr>
+                  <td class="p-2 font-bold text-slate-800">사업 기획</td>
+                  <td class="p-2">총 가용 예산</td>
+                  <td class="p-2">수행할 사업</td>
+                  <td class="p-2">예상 성과 점수</td>
+                  <td class="p-2 text-slate-500">투입 인력, 사업 간 시너지/선후관계</td>
+                </tr>
+                <tr>
+                  <td class="p-2 font-bold text-slate-800">생산 관리</td>
+                  <td class="p-2">가용 작업 시간</td>
+                  <td class="p-2">수행할 작업</td>
+                  <td class="p-2">예상 이익</td>
+                  <td class="p-2 text-slate-500">설비 교체 시간, 납기일, 원자재</td>
+                </tr>
+                <tr>
+                  <td class="p-2 font-bold text-slate-800">콘텐츠 운영</td>
+                  <td class="p-2">서버 저장 공간</td>
+                  <td class="p-2">보관할 콘텐츠</td>
+                  <td class="p-2">활용도 점수</td>
+                  <td class="p-2 text-slate-500">트래픽 대역폭, 라이선스 만료일</td>
+                </tr>
+              </tbody>
+            </table>
+          </div>
+        </details>
+      </div>
+    </section>
+
+    <!-- Step 1 & Step 2 Grid: Input Configuration + Interactive User Selection -->
+    <div class="grid grid-cols-1 lg:grid-cols-12 gap-6 items-start">
+
+      <!-- Left (7 cols): Step 1 Input Area -->
+      <section class="lg:col-span-7 bg-white rounded-2xl border border-slate-200 shadow-sm p-5 sm:p-6" aria-labelledby="sec-input-heading">
+        <div class="flex flex-wrap items-center justify-between gap-2 mb-4">
+          <h2 id="sec-input-heading" class="text-base sm:text-lg font-bold text-slate-900 flex items-center gap-2">
+            <span class="w-7 h-7 rounded-lg bg-blue-600 text-white inline-flex items-center justify-center text-sm font-extrabold">1</span>
+            <span>문제 입력 — 전체 용량 및 항목 설정</span>
+          </h2>
+          <div id="preset-btn-group" class="flex flex-wrap gap-1.5">
+            <button type="button" data-preset="default" class="px-3 py-1.5 rounded-lg text-xs font-semibold bg-blue-600 text-white border border-blue-600 shadow-2xs transition cursor-pointer">
+              기본 예제 (A·B·C)
+            </button>
+            <button type="button" data-preset="scenario" class="px-3 py-1.5 rounded-lg text-xs font-semibold bg-slate-100 text-slate-700 hover:bg-slate-200 border border-slate-200 transition cursor-pointer">
+              시나리오 심화 예제
+            </button>
+            <button type="button" data-preset="random" class="px-3 py-1.5 rounded-lg text-xs font-semibold bg-slate-100 text-slate-700 hover:bg-slate-200 border border-slate-200 transition cursor-pointer">
+              🎲 무작위 생성
+            </button>
+          </div>
+        </div>
+
+        <!-- Quick Required Test Chips -->
+        <div class="mb-4 p-3 rounded-xl bg-slate-50 border border-slate-200/80 flex flex-wrap items-center gap-2">
+          <span class="text-xs font-bold text-slate-600 mr-1">필수 테스트 바로가기:</span>
+          <button type="button" data-test-cap="10" class="px-2.5 py-1 rounded-md text-xs font-medium bg-white hover:bg-blue-50 text-slate-700 hover:text-blue-700 border border-slate-200 shadow-2xs transition cursor-pointer">
+            T1. 탐욕 한계 (W=10)
+          </button>
+          <button type="button" data-test-cap="4" class="px-2.5 py-1 rounded-md text-xs font-medium bg-white hover:bg-blue-50 text-slate-700 hover:text-blue-700 border border-slate-200 shadow-2xs transition cursor-pointer">
+            T2. 선택 불가 (W=4)
+          </button>
+          <button type="button" data-test-cap="16" class="px-2.5 py-1 rounded-md text-xs font-medium bg-white hover:bg-blue-50 text-slate-700 hover:text-blue-700 border border-slate-200 shadow-2xs transition cursor-pointer">
+            T3. 전체 선택 (W=16)
+          </button>
+          <button type="button" data-test-cap="0" class="px-2.5 py-1 rounded-md text-xs font-medium bg-white hover:bg-blue-50 text-slate-700 hover:text-blue-700 border border-slate-200 shadow-2xs transition cursor-pointer">
+            T4. 용량 0 (W=0)
+          </button>
+        </div>
+
+        <!-- Capacity Control -->
+        <div class="flex flex-wrap items-center justify-between gap-3 p-3.5 rounded-xl bg-blue-50/60 border border-blue-100 mb-4">
+          <div class="flex items-center gap-2.5">
+            <label for="capacity" id="label-capacity" class="text-sm font-bold text-slate-800">
+              전체 용량 W <span class="text-xs font-normal text-slate-500">(×100kg)</span>
+            </label>
+            <div class="inline-flex items-center rounded-lg border border-slate-300 bg-white overflow-hidden shadow-2xs">
+              <button type="button" id="btn-cap-dec" aria-label="용량 1 감소" class="px-2.5 py-1.5 text-slate-600 hover:bg-slate-100 font-bold text-sm cursor-pointer">−</button>
+              <input id="capacity" type="text" inputmode="numeric" autocomplete="off" class="w-14 text-center font-mono font-bold text-sm py-1.5 border-x border-slate-200 focus:outline-none focus:bg-blue-50" />
+              <button type="button" id="btn-cap-inc" aria-label="용량 1 증가" class="px-2.5 py-1.5 text-slate-600 hover:bg-slate-100 font-bold text-sm cursor-pointer">+</button>
+            </div>
+          </div>
+          <span class="text-xs text-slate-500">
+            범위: 항목 1~10개 · 용량 0~30 · 무게 1~30 · 가치 0 이상 정수
+          </span>
+        </div>
+
+        <!-- Items Table -->
+        <div class="overflow-x-auto rounded-xl border border-slate-200">
+          <table class="w-full text-sm text-left border-collapse">
+            <thead>
+              <tr class="bg-slate-50 text-slate-600 text-xs uppercase border-b border-slate-200">
+                <th class="py-2.5 px-3 font-bold w-12 text-center">#</th>
+                <th id="th-item-name" class="py-2.5 px-3 font-bold">화물 이름</th>
+                <th id="th-item-weight" class="py-2.5 px-3 font-bold w-24">무게</th>
+                <th id="th-item-value" class="py-2.5 px-3 font-bold w-24">가치</th>
+                <th class="py-2.5 px-3 font-bold w-24 text-right">가치/무게</th>
+                <th class="py-2.5 px-3 font-bold w-16 text-center">삭제</th>
+              </tr>
+            </thead>
+            <tbody id="items-body" class="divide-y divide-slate-100">
+              <!-- Populated by JS -->
+            </tbody>
+          </table>
+        </div>
+
+        <div class="mt-3 flex flex-wrap items-center justify-between gap-2">
+          <button type="button" id="add-item" class="inline-flex items-center gap-1.5 px-3.5 py-2 rounded-xl text-xs sm:text-sm font-semibold bg-slate-900 hover:bg-slate-800 text-white disabled:opacity-40 disabled:cursor-not-allowed transition cursor-pointer">
+            <span>+</span>
+            <span id="btn-add-label">항목 추가</span>
+            <span id="item-count-badge" class="text-xs text-slate-300 font-mono ml-1">(3/10)</span>
+          </button>
+          <span class="text-xs text-slate-400">입력 변경 시 진행 중이던 DP 계산은 자동 초기화됩니다.</span>
+        </div>
+
+        <!-- Validation Error & Reset Notice -->
+        <div id="errors" class="mt-3 p-3.5 rounded-xl bg-red-50 border border-red-200 text-red-800 text-xs sm:text-sm" role="alert" aria-live="polite" hidden></div>
+        <div id="reset-notice" class="mt-3 p-3 rounded-xl bg-amber-50 border border-amber-200 text-amber-800 text-xs sm:text-sm font-medium flex items-center gap-2" aria-live="polite" hidden>
+          <span>🔄</span>
+          <span>입력이 변경되어 이전 DP 계산 결과와 진행 상태를 초기화했습니다.</span>
+        </div>
+      </section>
+
+      <!-- Right (5 cols): Step 2 Direct User Selection -->
+      <section class="lg:col-span-5 bg-white rounded-2xl border border-slate-200 shadow-sm p-5 sm:p-6" aria-labelledby="sec-pick-heading">
+        <div class="flex flex-wrap items-center justify-between gap-2 mb-2">
+          <h2 id="sec-pick-heading" class="text-base sm:text-lg font-bold text-slate-900 flex items-center gap-2">
+            <span class="w-7 h-7 rounded-lg bg-indigo-600 text-white inline-flex items-center justify-center text-sm font-extrabold">2</span>
+            <span>직접 선택 체험</span>
+          </h2>
+          <button type="button" id="btn-clear-picks" class="text-xs font-semibold text-slate-500 hover:text-slate-800 px-2.5 py-1 rounded-lg hover:bg-slate-100 transition cursor-pointer">
+            선택 비우기
+          </button>
+        </div>
+        <p id="pick-desc" class="text-xs sm:text-sm text-slate-600 mb-4">
+          직관적으로 가장 가치가 높을 것 같은 항목들을 클릭해 담아 보세요. 용량을 초과하면 빨간색 경고로 표시됩니다.
+        </p>
+
+        <!-- Clickable Item Cards -->
+        <div id="picker" class="grid grid-cols-1 sm:grid-cols-2 gap-2.5 mb-4">
+          <!-- Populated by JS -->
+        </div>
+
+        <!-- User Selection Summary KPIs -->
+        <div id="pick-summary" class="p-3.5 rounded-xl bg-slate-50 border border-slate-200 space-y-2.5">
+          <!-- Populated by JS -->
+        </div>
+
+        <!-- Visual Truck Model Gauge -->
+        <div class="mt-4">
+          <div class="flex items-center justify-between text-xs font-semibold text-slate-600 mb-2">
+            <span id="container-label">🚚 트럭 적재함 시각화</span>
+            <span id="container-ratio-text" class="font-mono text-slate-800">0 / 10</span>
+          </div>
+
+          <!-- Truck Model Scene -->
+          <div id="visual-container-wrap" class="relative pt-2 pb-4 px-1 select-none">
+            <div id="truck-body" class="flex items-end w-full">
+              <!-- Cargo Bed (적재함) -->
+              <div class="relative flex-1 h-24 rounded-tl-xl rounded-bl-md border-[3px] border-slate-700 bg-gradient-to-b from-slate-50 to-slate-200/80 p-1.5 shadow-inner overflow-hidden">
+                <!-- Cargo Bed Ribbing Lines -->
+                <div class="absolute inset-0 opacity-25 pointer-events-none" style="background-image: repeating-linear-gradient(90deg, transparent 0 22px, #64748b 22px 23px);"></div>
+                <!-- Proportional Cargo Blocks -->
+                <div id="visual-container-bed" class="relative z-10 w-full h-full flex items-stretch gap-0.5">
+                  <!-- Populated by JS -->
+                </div>
+              </div>
+
+              <!-- Chassis Connector -->
+              <div class="w-1.5 h-4 bg-slate-800 mb-1 shrink-0"></div>
+
+              <!-- Truck Cab (운전석 캐빈) -->
+              <div class="relative w-20 sm:w-24 h-20 rounded-tl-md rounded-tr-[22px] rounded-br-lg rounded-bl-sm bg-gradient-to-b from-blue-600 to-blue-800 border-[3px] border-slate-800 shadow-md shrink-0 flex flex-col justify-between p-1.5">
+                <!-- Roof Visor & Side Mirror -->
+                <div class="w-8 h-1 bg-blue-300/60 rounded-full"></div>
+                <!-- Windshield & Side Window -->
+                <div class="w-full h-8 bg-gradient-to-br from-sky-100 via-sky-200 to-blue-300 border-2 border-slate-800 rounded-tl-sm rounded-tr-[14px] rounded-bl-sm relative overflow-hidden">
+                  <div class="absolute -right-1 -top-1 w-6 h-10 bg-white/40 rotate-12"></div>
+                </div>
+                <!-- Door Handle & Headlight / Grille -->
+                <div class="flex items-center justify-between pt-0.5">
+                  <span class="w-3 h-1 rounded-full bg-slate-900/70"></span>
+                  <div class="flex items-center gap-1">
+                    <span class="w-2.5 h-2 rounded-xs bg-amber-300 border border-amber-500 shadow-[0_0_6px_rgba(252,211,77,0.9)]"></span>
+                  </div>
+                </div>
+                <!-- Front Bumper -->
+                <div class="absolute -bottom-1 -right-1.5 w-4 h-3 bg-slate-800 rounded-r-md"></div>
+              </div>
+            </div>
+
+            <!-- Truck Wheels (3 Axles) -->
+            <div class="relative w-full h-4 -mt-2.5 pointer-events-none">
+              <!-- Rear Wheel 1 -->
+              <div class="absolute left-[10%] bottom-0 w-7 h-7 rounded-full bg-slate-900 border-[3px] border-slate-700 shadow flex items-center justify-center">
+                <div class="w-2.5 h-2.5 rounded-full bg-slate-300 border border-slate-500"></div>
+              </div>
+              <!-- Rear Wheel 2 -->
+              <div class="absolute left-[46%] bottom-0 w-7 h-7 rounded-full bg-slate-900 border-[3px] border-slate-700 shadow flex items-center justify-center">
+                <div class="w-2.5 h-2.5 rounded-full bg-slate-300 border border-slate-500"></div>
+              </div>
+              <!-- Front Cab Wheel -->
+              <div class="absolute right-5 sm:right-7 bottom-0 w-7 h-7 rounded-full bg-slate-900 border-[3px] border-slate-700 shadow flex items-center justify-center">
+                <div class="w-2.5 h-2.5 rounded-full bg-slate-300 border border-slate-500"></div>
+              </div>
+            </div>
+
+            <!-- Asphalt Road Line -->
+            <div class="w-full h-1.5 bg-slate-700 rounded-full mt-0.5 overflow-hidden flex items-center">
+              <div class="truck-road w-full h-0.5"></div>
+            </div>
+          </div>
+
+          <div class="flex items-center justify-between text-[11px] text-slate-400 mt-1 px-1">
+            <span>적재 시작 (0)</span>
+            <span id="container-mid-tick">중간</span>
+            <span id="container-max-tick" class="font-semibold text-slate-600">적재 한도 W=10</span>
+          </div>
+        </div>
+      </section>
+    </div>
+
+    <!-- Step 3: Dynamic Programming Visualization & Interactive Stepper -->
+    <section class="bg-white rounded-2xl border border-slate-200 shadow-sm p-5 sm:p-6" aria-labelledby="sec-dp-heading">
+      <div class="flex flex-col lg:flex-row lg:items-center justify-between gap-3 pb-4 border-b border-slate-100">
+        <div>
+          <h2 id="sec-dp-heading" class="text-base sm:text-lg font-bold text-slate-900 flex items-center gap-2">
+            <span class="w-7 h-7 rounded-lg bg-emerald-600 text-white inline-flex items-center justify-center text-sm font-extrabold">3</span>
+            <span>동적 계획법(DP) 단계별 시각화</span>
+          </h2>
+          <p class="text-xs sm:text-sm text-slate-600 mt-1">
+            <code class="bg-slate-100 px-1.5 py-0.5 rounded text-slate-800 font-semibold">dp[i][w]</code> = 앞의 <strong>i</strong>개 항목만 고려하고 용량이 <strong>w</strong>일 때 얻을 수 있는 최대 총가치 (동점 시 <strong>제외</strong> 규칙 적용)
+          </p>
+        </div>
+
+        <!-- Playback Controls -->
+        <div class="flex flex-wrap items-center gap-1.5" id="run-controls">
+          <button type="button" id="btn-reset" class="px-3 py-2 rounded-xl text-xs sm:text-sm font-semibold bg-white hover:bg-red-50 text-red-600 border border-slate-200 disabled:opacity-40 disabled:cursor-not-allowed transition cursor-pointer">
+            초기화 ↺
+          </button>
+          <button type="button" id="btn-prev" class="px-3 py-2 rounded-xl text-xs sm:text-sm font-semibold bg-white hover:bg-slate-50 text-slate-700 border border-slate-200 disabled:opacity-40 disabled:cursor-not-allowed transition cursor-pointer">
+            ◀ 이전
+          </button>
+          <button type="button" id="btn-step" class="px-3.5 py-2 rounded-xl text-xs sm:text-sm font-bold bg-blue-600 hover:bg-blue-700 text-white shadow-2xs disabled:opacity-40 disabled:cursor-not-allowed transition cursor-pointer">
+            다음 단계 ▶
+          </button>
+          <div class="inline-flex items-center rounded-xl border border-slate-200 bg-slate-50 p-0.5">
+            <button type="button" id="btn-auto" class="px-3 py-1.5 rounded-lg text-xs sm:text-sm font-semibold bg-white hover:bg-blue-50 text-slate-800 shadow-2xs disabled:opacity-40 disabled:cursor-not-allowed transition cursor-pointer">
+              자동 재생 ▷
+            </button>
+            <select id="speed" aria-label="자동 재생 속도" class="bg-transparent text-xs font-medium text-slate-600 px-2 py-1.5 focus:outline-none cursor-pointer">
+              <option value="850">느리게</option>
+              <option value="400" selected>보통</option>
+              <option value="110">빠르게</option>
+            </select>
+          </div>
+          <button type="button" id="btn-run" class="px-3.5 py-2 rounded-xl text-xs sm:text-sm font-bold bg-emerald-600 hover:bg-emerald-700 text-white shadow-2xs disabled:opacity-40 disabled:cursor-not-allowed transition cursor-pointer">
+            끝까지 실행 ⏭
+          </button>
+        </div>
+      </div>
+
+      <!-- Mode & Progress Bar -->
+      <div class="mt-3 mb-4 flex flex-wrap items-center justify-between gap-3">
+        <div class="flex flex-wrap items-center gap-3">
+          <label class="inline-flex items-center gap-2 px-3 py-1.5 rounded-full text-xs font-bold bg-violet-50 text-violet-800 border border-violet-200 cursor-pointer select-none">
+            <input type="checkbox" id="quiz-mode" class="accent-violet-600 w-4 h-4 rounded" />
+            <span>🧠 예측 퀴즈 모드</span>
+          </label>
+          <span id="quiz-score" class="text-xs font-bold px-2.5 py-1 rounded-full bg-violet-600 text-white" hidden></span>
+          <span class="text-xs text-slate-500 hidden md:inline">
+            표의 계산된 칸을 <strong>클릭</strong>하면 그 칸의 계산 근거를 다시 볼 수 있습니다 · 단축키 <kbd class="px-1.5 py-0.5 bg-slate-100 border border-slate-300 rounded text-[11px]">←</kbd> <kbd class="px-1.5 py-0.5 bg-slate-100 border border-slate-300 rounded text-[11px]">→</kbd>
+          </span>
+        </div>
+        <div id="progress" class="text-xs sm:text-sm font-semibold text-slate-700"></div>
+      </div>
+
+      <!-- Recurrence Formula Banner -->
+      <div class="mb-4 p-3 rounded-xl bg-slate-900 text-slate-100 text-xs sm:text-sm flex flex-col md:flex-row md:items-center justify-between gap-2">
+        <div class="font-mono">
+          <span class="text-slate-400">점화식:</span>
+          <span class="text-amber-300 font-bold">dp[i][w]</span> =
+          <span class="text-slate-300">max(</span>
+          <span class="text-sky-300 underline decoration-sky-500/60">dp[i-1][w]</span><span class="text-slate-400">,</span>
+          <span class="text-emerald-300 underline decoration-emerald-500/60">가치[i] + dp[i-1][w - 무게[i]]</span>
+          <span class="text-slate-300">)</span>
+        </div>
+        <div class="flex flex-wrap items-center gap-3 text-xs">
+          <span class="inline-flex items-center gap-1.5"><i class="w-3.5 h-3.5 rounded bg-[#fef08a] border border-[#ca8a04] inline-block"></i>현재 계산 칸</span>
+          <span class="inline-flex items-center gap-1.5"><i class="w-3.5 h-3.5 rounded bg-[#dbeafe] border border-[#2563eb] inline-block"></i>제외 참조</span>
+          <span class="inline-flex items-center gap-1.5"><i class="w-3.5 h-3.5 rounded bg-[#d1fae5] border border-[#059669] inline-block"></i>포함 참조</span>
+          <span class="inline-flex items-center gap-1.5"><i class="w-3.5 h-3.5 rounded bg-[#fff7ed] border-2 border-[#ea580c] inline-block"></i>역추적 경로</span>
+        </div>
+      </div>
+
+      <!-- DP Matrix & Step Explanation Split View -->
+      <div class="grid grid-cols-1 lg:grid-cols-12 gap-5 items-start">
+        <div class="lg:col-span-8 overflow-x-auto rounded-xl border border-slate-200 bg-white shadow-2xs">
+          <table id="dp-table" class="dp-table w-full text-xs sm:text-sm"></table>
+        </div>
+        <aside id="step-explain" class="lg:col-span-4 rounded-xl border border-slate-200 bg-slate-50/80 p-4 min-h-[220px]" aria-live="polite">
+          <!-- Populated by JS -->
+        </aside>
+      </div>
+    </section>
+
+    <!-- Step 4 & Step 5 Grid: Traceback Result + 3-Way Algorithm Comparison -->
+    <div class="grid grid-cols-1 lg:grid-cols-12 gap-6 items-start">
+
+      <!-- Left (5 cols): Step 4 Traceback & Optimal Result -->
+      <section class="lg:col-span-5 bg-white rounded-2xl border border-slate-200 shadow-sm p-5 sm:p-6" aria-labelledby="sec-result-heading">
+        <div class="flex items-center justify-between gap-2 mb-4">
+          <h2 id="sec-result-heading" class="text-base sm:text-lg font-bold text-slate-900 flex items-center gap-2">
+            <span class="w-7 h-7 rounded-lg bg-amber-500 text-white inline-flex items-center justify-center text-sm font-extrabold">4</span>
+            <span>최적 조합 복원 (역추적 결과)</span>
+          </h2>
+        </div>
+        <div id="result">
+          <!-- Populated by JS -->
+        </div>
+      </section>
+
+      <!-- Right (7 cols): Step 5 Three-Way Comparison (User vs Greedy vs DP) -->
+      <section class="lg:col-span-7 bg-white rounded-2xl border border-slate-200 shadow-sm p-5 sm:p-6" aria-labelledby="sec-compare-heading">
+        <div class="flex flex-wrap items-center justify-between gap-2 mb-4">
+          <h2 id="sec-compare-heading" class="text-base sm:text-lg font-bold text-slate-900 flex items-center gap-2">
+            <span class="w-7 h-7 rounded-lg bg-slate-800 text-white inline-flex items-center justify-center text-sm font-extrabold">5</span>
+            <span>결과 비교 — 직접 선택 vs 탐욕법 vs DP</span>
+          </h2>
+          <button type="button" id="btn-toggle-answer" class="px-3 py-1.5 rounded-lg text-xs font-semibold bg-slate-100 hover:bg-slate-200 text-slate-700 border border-slate-200 transition cursor-pointer">
+            DP 정답 가리기
+          </button>
+        </div>
+
+        <!-- Visual Bar Comparison -->
+        <div id="compare-bars" class="mb-4 p-4 rounded-xl bg-slate-50 border border-slate-200/80 space-y-3">
+          <!-- Populated by JS -->
+        </div>
+
+        <!-- Structured Comparison Table -->
+        <div id="compare" class="overflow-x-auto mb-4">
+          <!-- Populated by JS -->
+        </div>
+
+        <!-- Why Greedy Differs / Root Cause Analysis -->
+        <div id="greedy-why" class="mb-4"></div>
+
+        <!-- Greedy Step-by-Step Decision Table -->
+        <div id="greedy-log" class="mb-4"></div>
+
+        <!-- Brute Force Verification Accordion -->
+        <div id="brute"></div>
+      </section>
+    </div>
+
+    <!-- Step 6: Verification Lab & Core Algorithm Code / Complexity Analysis -->
+    <section id="sec-lab" class="bg-white rounded-2xl border border-emerald-200 shadow-sm p-5 sm:p-6" aria-labelledby="sec-lab-heading">
+      <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-3 pb-4 border-b border-slate-100">
+        <div>
+          <h2 id="sec-lab-heading" class="text-base sm:text-lg font-bold text-slate-900 flex items-center gap-2">
+            <span class="w-7 h-7 rounded-lg bg-emerald-700 text-white inline-flex items-center justify-center text-sm font-extrabold">6</span>
+            <span>알고리즘 검증 실험실 & 핵심 코드·한계 해설</span>
+          </h2>
+          <p class="text-xs sm:text-sm text-slate-600 mt-1">
+            과제 명세 STEP 4의 필수 테스트 4종, 경계/오류 입력 처리, 완전탐색($2^n$) 교차 검증, 핵심 코드 구조 및 $O(nW)$ 한계를 한눈에 확인합니다.
+          </p>
+        </div>
+        <button type="button" id="lab-run-all" class="px-4 py-2.5 rounded-xl text-xs sm:text-sm font-bold bg-emerald-600 hover:bg-emerald-700 text-white shadow-2xs transition cursor-pointer shrink-0">
+          전체 검증 일괄 실행 ▶
+        </button>
+      </div>
+
+      <!-- Live Integrity Check & Complexity -->
+      <div class="grid grid-cols-1 lg:grid-cols-2 gap-4 mt-4">
+        <div class="p-4 rounded-xl border border-slate-200 bg-slate-50/60 hover:bg-emerald-50/50 hover:border-emerald-300 transition-colors duration-200">
+          <h3 class="text-sm font-bold text-slate-800 mb-2 flex items-center justify-between">
+            <span>✅ 현재 입력 실시간 무결성 검증</span>
+            <span class="text-[11px] font-normal text-slate-500">입력 변경 시 자동 갱신</span>
+          </h3>
+          <ul id="lab-live" class="space-y-1.5 text-xs sm:text-sm"></ul>
+          <div id="lab-complexity" class="mt-3 p-3 rounded-lg bg-white border border-slate-200 text-xs text-slate-700"></div>
+        </div>
+
+        <div class="p-4 rounded-xl border border-slate-200 bg-slate-50/60 hover:bg-emerald-50/50 hover:border-emerald-300 transition-colors duration-200">
+          <div class="flex items-center justify-between gap-2 mb-2">
+            <h3 class="text-sm font-bold text-slate-800">🎲 무작위 1,000건 교차 검증 (DP vs 완전탐색)</h3>
+            <button type="button" id="lab-random" class="px-3 py-1.5 rounded-lg text-xs font-semibold bg-white hover:bg-blue-50 text-blue-700 border border-slate-200 shadow-2xs transition cursor-pointer">
+              1,000건 테스트 실행
+            </button>
+          </div>
+          <div id="lab-random-out" class="text-xs sm:text-sm text-slate-600">
+            <p class="text-slate-500 mt-2">버튼을 누르면 무작위 입력 1,000건에 대해 DP 최적값과 완전탐색($2^n$) 최적값이 100% 일치하는지 검사하고, 탐욕법 반례를 자동으로 찾아줍니다.</p>
+          </div>
+        </div>
+      </div>
+
+      <!-- Required 4 Tests Table -->
+      <div class="mt-4 p-4 rounded-xl border border-slate-200 bg-slate-50/60 hover:bg-emerald-50/50 hover:border-emerald-300 transition-colors duration-200">
+        <div class="flex flex-wrap items-center justify-between gap-2 mb-3">
+          <h3 class="text-sm font-bold text-slate-800">📋 과제 필수 테스트 4종 검증 (기본 예제 A·B·C 기준)</h3>
+          <button type="button" id="lab-required" class="px-3 py-1.5 rounded-lg text-xs font-semibold bg-white hover:bg-emerald-50 text-emerald-700 border border-slate-200 shadow-2xs transition cursor-pointer">
+            필수 테스트 4종 실행
+          </button>
+        </div>
+        <div id="lab-required-out" class="overflow-x-auto"></div>
+      </div>
+
+      <!-- Invalid Input 11 Cases -->
+      <div class="mt-4 p-4 rounded-xl border border-slate-200 bg-slate-50/60 hover:bg-emerald-50/50 hover:border-emerald-300 transition-colors duration-200">
+        <div class="flex flex-wrap items-center justify-between gap-2 mb-3">
+          <h3 class="text-sm font-bold text-slate-800">🛡️ 경계 조건 및 오류 입력 11종 예외 처리 검증</h3>
+          <button type="button" id="lab-invalid" class="px-3 py-1.5 rounded-lg text-xs font-semibold bg-white hover:bg-emerald-50 text-emerald-700 border border-slate-200 shadow-2xs transition cursor-pointer">
+            오류 입력 11종 실행
+          </button>
+        </div>
+        <div id="lab-invalid-out" class="overflow-x-auto"></div>
+      </div>
+
+      <!-- Educational & Evaluator Guide: Core Code & Algorithm Limitations -->
+      <div class="mt-5 grid grid-cols-1 lg:grid-cols-2 gap-4">
+        <details class="rounded-xl border border-slate-200 bg-white hover:bg-slate-50/90 hover:border-blue-300 transition-colors duration-200 p-4" open>
+          <summary class="cursor-pointer text-sm font-bold text-slate-900">
+            💻 핵심 알고리즘 코드 구조 (점화식 및 역추적 원리)
+          </summary>
+          <p class="mt-2 text-xs text-slate-600 leading-relaxed">
+            각 칸 <code>dp[i][w]</code> 계산 시 <strong>이전 행(<code>i-1</code>)</strong>만 참조하여 동일 항목 중복 선택을 방지하며, 계산 완료 후 <code>dp[n][W]</code>에서 역추적하여 실제 선택 항목을 복원합니다.
+          </p>
+          <pre class="mt-2.5 p-3 rounded-lg bg-slate-900 text-slate-100 text-[11.5px] leading-relaxed overflow-x-auto"><code>// 1. DP 테이블 채우기 (시간·공간 복잡도: O(n·W))
+for (let i = 1; i &lt;= n; i++) {
+  const { weight, value } = items[i - 1];
+  for (let w = 1; w &lt;= W; w++) {
+    const excludeVal = dp[i - 1][w]; // 항목 i 제외
+    if (weight &lt;= w) {
+      const includeVal = value + dp[i - 1][w - weight]; // 항목 i 포함
+      // 동점일 때는 '제외'를 택하는 일관된 규칙 적용
+      dp[i][w] = includeVal &gt; excludeVal ? includeVal : excludeVal;
+    } else {
+      dp[i][w] = excludeVal; // 용량 초과로 적재 불가
+    }
+  }
+}
+
+// 2. 역추적(Traceback)으로 최적 조합 복원
+let w = W;
+for (let i = n; i &gt;= 1; i--) {
+  if (dp[i][w] !== dp[i - 1][w]) {
+    selected.push(items[i - 1]); // 항목 i가 포함된 경우
+    w -= items[i - 1].weight;
+  }
+}</code></pre>
+        </details>
+
+        <details class="rounded-xl border border-slate-200 bg-white hover:bg-slate-50/90 hover:border-blue-300 transition-colors duration-200 p-4" open>
+          <summary class="cursor-pointer text-sm font-bold text-slate-900">
+            📚 알고리즘 원리 및 모델의 한계 (평가 체크포인트)
+          </summary>
+          <div class="mt-2.5 space-y-2.5 text-xs text-slate-700 leading-relaxed">
+            <div class="p-2.5 rounded-lg bg-blue-50/70 border border-blue-100">
+              <strong class="text-blue-900">1. 왜 비율 기준 탐욕법은 최적해를 보장하지 못하나요?</strong>
+              <p class="mt-1">0/1 냅색은 항목을 쪼갤 수 없기 때문입니다. 예를 들어 용량 10에서 A(무게 6, 가치 30, 비율 5.0)를 먼저 선택하면 잔여 용량 4가 낭비되지만, B(5, 24)와 C(5, 24)를 조합하면 용량 10을 모두 채워 총가치 48을 달성합니다.</p>
+            </div>
+            <div class="p-2.5 rounded-lg bg-amber-50/70 border border-amber-100">
+              <strong class="text-amber-900">2. 동적 계획법(DP)의 시간·공간 복잡도 한계 — O(n·W)</strong>
+              <p class="mt-1">항목 수 <code>n</code>과 용량 <code>W</code>가 곱해진 <code>n × W</code> 크기의 표를 사용합니다. 용량 <code>W</code>가 수백만 단위의 큰 정수가 되면 메모리와 연산량이 급증하는 의사 다항시간(Pseudo-polynomial) 한계가 있습니다.</p>
+            </div>
+            <div class="p-2.5 rounded-lg bg-slate-100 border border-slate-200">
+              <strong class="text-slate-900">3. 산업 현장 적용 시 확장 고려사항</strong>
+              <p class="mt-1">본 시뮬레이터는 단일 제약(무게·예산·시간·용량 중 1개)과 고정 가치만 다루는 교육용 모델입니다. 실제 현장에서는 부피·납기·다중 차량·선후관계 등 다차원 제약(Multi-dimensional Knapsack / MILP)으로 확장해야 합니다.</p>
+            </div>
+          </div>
+        </details>
+      </div>
+    </section>
+
+    <!-- Step 7: Beginner's Guide Card -->
+    <section id="sec-guide" class="bg-white rounded-2xl border border-slate-200 shadow-sm p-5 sm:p-6" aria-labelledby="sec-guide-heading">
+      <div class="flex flex-wrap items-center justify-between gap-2 pb-4 border-b border-slate-100">
+        <h2 id="sec-guide-heading" class="text-base sm:text-lg font-bold text-slate-900 flex items-center gap-2">
+          <span class="w-7 h-7 rounded-lg bg-blue-600 text-white inline-flex items-center justify-center text-sm font-extrabold">?</span>
+          <span>처음 배우는 사람을 위한 설명</span>
+        </h2>
+        <span class="text-xs text-slate-500 bg-slate-100 px-2.5 py-1 rounded-full font-medium">
+          0/1 냅색 &amp; DP 핵심 개념 가이드
+        </span>
+      </div>
+
+      <div class="mt-4 space-y-2.5">
+        <details class="group rounded-xl border border-slate-200 bg-slate-50/60 hover:bg-blue-50/50 hover:border-blue-300 transition-colors duration-200 p-3.5 sm:p-4" open>
+          <summary class="cursor-pointer text-xs sm:text-sm font-bold text-slate-900 flex items-center justify-between gap-2 list-none">
+            <span>1. 0/1 냅색 문제란?</span>
+            <span class="text-slate-400 transition-transform duration-200 group-open:rotate-180">▾</span>
+          </summary>
+          <p class="mt-2.5 pt-2.5 border-t border-slate-200/70 text-xs sm:text-sm text-slate-700 leading-relaxed">
+            무게 제한이 있는 가방(트럭)에 물건을 담을 때, <strong class="text-slate-900">각 물건을 담거나(1) 담지 않거나(0)</strong> 둘 중 하나만 고를 수 있습니다. 물건을 쪼갤 수 없고 같은 물건을 두 번 담을 수도 없습니다. 입력은 <strong class="text-slate-900">용량 W</strong>와 <strong class="text-slate-900">물건별 무게·가치</strong>, 출력은 <strong class="text-slate-900">무게 합 ≤ W</strong>이면서 <strong class="text-slate-900">가치 합이 최대</strong>인 물건 조합입니다.
+          </p>
+        </details>
+
+        <details class="group rounded-xl border border-slate-200 bg-slate-50/60 hover:bg-blue-50/50 hover:border-blue-300 transition-colors duration-200 p-3.5 sm:p-4">
+          <summary class="cursor-pointer text-xs sm:text-sm font-bold text-slate-900 flex items-center justify-between gap-2 list-none">
+            <span>2. 왜 모든 조합을 다 해보지 않나요?</span>
+            <span class="text-slate-400 transition-transform duration-200 group-open:rotate-180">▾</span>
+          </summary>
+          <p class="mt-2.5 pt-2.5 border-t border-slate-200/70 text-xs sm:text-sm text-slate-700 leading-relaxed">
+            물건이 n개면 조합은 2<sup class="font-mono">n</sup>개입니다. 10개면 1,024개라 괜찮지만, 50개면 약 1,000조 개라 현실적으로 불가능합니다. 동적 계획법은 &ldquo;작은 문제의 답&rdquo;을 표에 저장해 두고 재사용하여 <strong class="text-slate-900">n × W</strong>번의 계산으로 답을 구합니다.
+          </p>
+        </details>
+
+        <details class="group rounded-xl border border-slate-200 bg-slate-50/60 hover:bg-blue-50/50 hover:border-blue-300 transition-colors duration-200 p-3.5 sm:p-4">
+          <summary class="cursor-pointer text-xs sm:text-sm font-bold text-slate-900 flex items-center justify-between gap-2 list-none">
+            <span>3. DP 표의 한 칸은 어떻게 채우나요?</span>
+            <span class="text-slate-400 transition-transform duration-200 group-open:rotate-180">▾</span>
+          </summary>
+          <div class="mt-2.5 pt-2.5 border-t border-slate-200/70 text-xs sm:text-sm text-slate-700 leading-relaxed space-y-2">
+            <p>i번째 화물을 볼 때 선택지는 둘뿐입니다.</p>
+            <ul class="list-disc pl-5 space-y-1">
+              <li>
+                <strong class="text-blue-900">안 싣는다:</strong> 앞의 i-1개로 용량 w를 쓰는 최선 = <code class="bg-white px-1.5 py-0.5 rounded border border-slate-200 text-slate-800">dp[i-1][w]</code>
+              </li>
+              <li>
+                <strong class="text-emerald-900">싣는다:</strong> 이 화물의 가치 + 이 화물 무게만큼 줄어든 용량으로 앞의 i-1개를 쓰는 최선 = <code class="bg-white px-1.5 py-0.5 rounded border border-slate-200 text-slate-800">가치[i] + dp[i-1][w-무게[i]]</code> (무게가 w보다 크면 불가능)
+              </li>
+            </ul>
+            <p>
+              둘 중 큰 값을 적습니다. &ldquo;싣는다&rdquo;에서도 <strong class="text-slate-900">이전 행(i-1)</strong>을 보기 때문에 같은 화물이 두 번 들어가지 않습니다.
+            </p>
+          </div>
+        </details>
+
+        <details class="group rounded-xl border border-slate-200 bg-slate-50/60 hover:bg-blue-50/50 hover:border-blue-300 transition-colors duration-200 p-3.5 sm:p-4">
+          <summary class="cursor-pointer text-xs sm:text-sm font-bold text-slate-900 flex items-center justify-between gap-2 list-none">
+            <span>4. 표에서 어떤 화물을 골랐는지는 어떻게 알아내나요? (역추적)</span>
+            <span class="text-slate-400 transition-transform duration-200 group-open:rotate-180">▾</span>
+          </summary>
+          <p class="mt-2.5 pt-2.5 border-t border-slate-200/70 text-xs sm:text-sm text-slate-700 leading-relaxed">
+            마지막 칸 <code class="bg-white px-1.5 py-0.5 rounded border border-slate-200 text-slate-800">dp[n][W]</code>에서 시작해 위로 올라갑니다. <code class="bg-white px-1.5 py-0.5 rounded border border-slate-200 text-slate-800">dp[i][w]</code>가 바로 위 칸 <code class="bg-white px-1.5 py-0.5 rounded border border-slate-200 text-slate-800">dp[i-1][w]</code>와 같으면 i번째 화물 없이도 같은 값을 얻을 수 있으므로 <strong class="text-slate-900">제외</strong>, 다르면 i번째 화물을 실어야만 나오는 값이므로 <strong class="text-orange-700">포함</strong>하고 용량을 그 무게만큼 줄입니다.
+          </p>
+        </details>
+
+        <details class="group rounded-xl border border-slate-200 bg-slate-50/60 hover:bg-blue-50/50 hover:border-blue-300 transition-colors duration-200 p-3.5 sm:p-4">
+          <summary class="cursor-pointer text-xs sm:text-sm font-bold text-slate-900 flex items-center justify-between gap-2 list-none">
+            <span>5. 가치/무게 비율이 높은 것부터 실으면 안 되나요? (탐욕법의 한계)</span>
+            <span class="text-slate-400 transition-transform duration-200 group-open:rotate-180">▾</span>
+          </summary>
+          <p class="mt-2.5 pt-2.5 border-t border-slate-200/70 text-xs sm:text-sm text-slate-700 leading-relaxed">
+            직관적이지만 항상 최적은 아닙니다. 기본 예제(용량 10)에서 비율 1위 A(5.0)를 먼저 실으면 남은 용량 4에는 B·C(무게 5)가 들어가지 않아 30에 그칩니다. 반면 B+C는 용량 10을 꽉 채워 48입니다. <strong class="text-slate-900">화물을 쪼갤 수 없기 때문에</strong> 남는 용량이 낭비될 수 있고, 그래서 &ldquo;지금 당장 좋아 보이는 선택&rdquo;이 전체 최적을 막을 수 있습니다. (화물을 쪼갤 수 있는 분할 냅색에서는 비율 탐욕법이 최적입니다.)
+          </p>
+        </details>
+
+        <details class="group rounded-xl border border-slate-200 bg-slate-50/60 hover:bg-blue-50/50 hover:border-blue-300 transition-colors duration-200 p-3.5 sm:p-4">
+          <summary class="cursor-pointer text-xs sm:text-sm font-bold text-slate-900 flex items-center justify-between gap-2 list-none">
+            <span>6. 이 방법의 한계는?</span>
+            <span class="text-slate-400 transition-transform duration-200 group-open:rotate-180">▾</span>
+          </summary>
+          <p class="mt-2.5 pt-2.5 border-t border-slate-200/70 text-xs sm:text-sm text-slate-700 leading-relaxed">
+            DP 표는 시간과 공간이 모두 <strong class="text-slate-900">O(n·W)</strong>입니다. 용량을 kg 단위로 아주 크게(예: 1,000,000) 잡으면 표가 지나치게 커집니다. 또한 실제 물류의 부피, 배송 기한, 경로, 여러 대의 차량 같은 제약은 반영하지 않은 교육용 모델입니다.
+          </p>
+        </details>
+      </div>
+    </section>
+  </main>
+
+  <footer class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-6 text-center sm:text-left flex flex-col sm:flex-row items-center justify-between gap-2 text-xs text-slate-500 border-t border-slate-200 mt-8">
+    <p>문제해결형 프로그래밍 · 기말 산학연계 팀 프로젝트 (Industry Algorithm Lab 2)</p>
+    <p>HTML · Tailwind CSS · Vanilla JavaScript 단일 파일 구성 (별도 서버·설치 불필요)</p>
+  </footer>
+
+  <!-- Toast Container -->
+  <div id="toast-container" class="fixed bottom-5 left-1/2 -translate-x-1/2 z-50 pointer-events-none"></div>
+
+  <script>
+    /**
+     * ============================================================================
+     * 1. 핵심 알고리즘 모듈 (0/1 Knapsack Pure Logic)
+     * ============================================================================
+     */
+    const Knapsack = (function () {
+      'use strict';
+
+      const LIMITS = Object.freeze({
+        MIN_ITEMS: 1,
+        MAX_ITEMS: 10,
+        MIN_CAPACITY: 0,
+        MAX_CAPACITY: 30,
+        MIN_WEIGHT: 1,
+        MAX_WEIGHT: 30,
+        MIN_VALUE: 0,
+        MAX_VALUE: 9999,
+        MAX_NAME_LENGTH: 20,
+      });
+
+      const DEFAULT_EXAMPLE = Object.freeze({
+        capacity: 10,
+        items: Object.freeze([
+          Object.freeze({ name: 'A', weight: 6, value: 30 }),
+          Object.freeze({ name: 'B', weight: 5, value: 24 }),
+          Object.freeze({ name: 'C', weight: 5, value: 24 }),
+        ]),
+      });
+
+      function parseIntegerInRange(raw, label, min, max) {
+        const text = String(raw ?? '').trim();
+        if (text === '') {
+          return { ok: false, error: `${label}: 값을 입력하세요.` };
+        }
+        if (/^-?\d+\.\d+$/.test(text)) {
+          return { ok: false, error: `${label}: 소수는 허용되지 않습니다. 정수를 입력하세요. (입력값: "${text}")` };
+        }
+        if (!/^-?\d+$/.test(text)) {
+          return { ok: false, error: `${label}: 숫자(정수)만 입력할 수 있습니다. (입력값: "${text}")` };
+        }
+        const num = Number(text);
+        if (num < 0) {
+          return { ok: false, error: `${label}: 음수는 허용되지 않습니다.` };
+        }
+        if (!Number.isSafeInteger(num) || num < min || num > max) {
+          return { ok: false, error: `${label}: ${min} 이상 ${max} 이하의 정수여야 합니다.` };
+        }
+        return { ok: true, value: num };
+      }
+
+      function validateProblem(raw) {
+        const errors = [];
+        const rawItems = Array.isArray(raw?.items) ? raw.items : [];
+
+        const cap = parseIntegerInRange(raw?.capacity, '전체 용량(W)', LIMITS.MIN_CAPACITY, LIMITS.MAX_CAPACITY);
+        if (!cap.ok) errors.push(cap.error);
+
+        if (rawItems.length < LIMITS.MIN_ITEMS || rawItems.length > LIMITS.MAX_ITEMS) {
+          errors.push(`항목 수는 ${LIMITS.MIN_ITEMS}개 이상 ${LIMITS.MAX_ITEMS}개 이하여야 합니다. (현재 ${rawItems.length}개)`);
+        }
+
+        const seenNames = new Set();
+        const items = rawItems.map((it, idx) => {
+          const no = idx + 1;
+          const name = String(it?.name ?? '').trim();
+          if (name === '') {
+            errors.push(`${no}번 항목: 이름을 입력하세요.`);
+          } else if (name.length > LIMITS.MAX_NAME_LENGTH) {
+            errors.push(`${no}번 항목: 이름은 ${LIMITS.MAX_NAME_LENGTH}자 이하로 입력하세요.`);
+          } else if (seenNames.has(name)) {
+            errors.push(`${no}번 항목: 이름 "${name}"이(가) 중복됩니다. 서로 다른 이름을 사용하세요.`);
+          }
+          seenNames.add(name);
+
+          const w = parseIntegerInRange(it?.weight, `${no}번 항목 소요량/무게`, LIMITS.MIN_WEIGHT, LIMITS.MAX_WEIGHT);
+          const v = parseIntegerInRange(it?.value, `${no}번 항목 가치`, LIMITS.MIN_VALUE, LIMITS.MAX_VALUE);
+          if (!w.ok) errors.push(w.error);
+          if (!v.ok) errors.push(v.error);
+
+          return {
+            name,
+            weight: w.ok ? w.value : NaN,
+            value: v.ok ? v.value : NaN,
+          };
+        });
+
+        if (errors.length > 0) return { ok: false, errors, problem: null };
+        return { ok: true, errors: [], problem: { capacity: cap.value, items } };
+      }
+
+      function evaluateSelection(items, indices, capacity) {
+        const sorted = [...new Set(indices)].sort((a, b) => a - b);
+        const chosen = sorted.map((i) => items[i]);
+        const totalWeight = chosen.reduce((s, it) => s + it.weight, 0);
+        const totalValue = chosen.reduce((s, it) => s + it.value, 0);
+        return {
+          indices: sorted,
+          items: chosen,
+          totalWeight,
+          totalValue,
+          feasible: totalWeight <= capacity,
+        };
+      }
+
+      function ratioOf(item) {
+        return item.value / item.weight;
+      }
+
+      function computeCell(dp, items, i, w) {
+        const item = items[i - 1];
+        const excludeValue = dp[i - 1][w];
+        const fits = item.weight <= w;
+        const includeValue = fits ? item.value + dp[i - 1][w - item.weight] : null;
+        // 동점일 때는 '제외'를 택하는 일관된 규칙 적용
+        const take = fits && includeValue > excludeValue;
+        return {
+          i,
+          w,
+          item,
+          fits,
+          excludeValue,
+          excludeRef: { i: i - 1, w },
+          includeValue,
+          includeRef: fits ? { i: i - 1, w: w - item.weight } : null,
+          decision: take ? 'include' : 'exclude',
+          result: take ? includeValue : excludeValue,
+        };
+      }
+
+      function buildDpTable(items, capacity) {
+        const n = items.length;
+        const table = Array.from({ length: n + 1 }, () => new Array(capacity + 1).fill(0));
+        const steps = [];
+        for (let i = 1; i <= n; i++) {
+          for (let w = 1; w <= capacity; w++) {
+            const step = computeCell(table, items, i, w);
+            table[i][w] = step.result;
+            steps.push(step);
+          }
+        }
+        return { table, steps };
+      }
+
+      function traceback(table, items, capacity) {
+        const trace = [];
+        const indices = [];
+        let w = capacity;
+        for (let i = items.length; i >= 1; i--) {
+          const item = items[i - 1];
+          const current = table[i][w];
+          const above = table[i - 1][w];
+          if (current === above) {
+            trace.push({ i, w, item, taken: false, current, above, nextW: w });
+          } else {
+            indices.push(i - 1);
+            trace.push({ i, w, item, taken: true, current, above, nextW: w - item.weight });
+            w -= item.weight;
+          }
+        }
+        return { indices: indices.reverse(), trace };
+      }
+
+      function solveDp(problem) {
+        const { items, capacity } = problem;
+        const { table, steps } = buildDpTable(items, capacity);
+        const { indices, trace } = traceback(table, items, capacity);
+        return {
+          table,
+          steps,
+          trace,
+          optimalValue: table[items.length][capacity],
+          selection: evaluateSelection(items, indices, capacity),
+        };
+      }
+
+      function solveGreedy(problem) {
+        const { items, capacity } = problem;
+        const order = items
+          .map((_, idx) => idx)
+          .sort((a, b) => (items[b].value * items[a].weight - items[a].value * items[b].weight) || (a - b));
+
+        let remaining = capacity;
+        const picked = [];
+        const log = order.map((idx) => {
+          const item = items[idx];
+          const before = remaining;
+          const taken = item.weight <= remaining;
+          if (taken) {
+            picked.push(idx);
+            remaining -= item.weight;
+          }
+          return {
+            index: idx,
+            item,
+            ratio: ratioOf(item),
+            remainingBefore: before,
+            remainingAfter: remaining,
+            taken,
+          };
+        });
+        return { order, log, selection: evaluateSelection(items, picked, capacity) };
+      }
+
+      function solveBruteForce(problem) {
+        const { items, capacity } = problem;
+        const n = items.length;
+        const all = [];
+        for (let mask = 0; mask < (1 << n); mask++) {
+          const indices = [];
+          for (let b = 0; b < n; b++) {
+            if (mask & (1 << b)) indices.push(b);
+          }
+          all.push(evaluateSelection(items, indices, capacity));
+        }
+        const feasible = all.filter((s) => s.feasible);
+        const bestValue = Math.max(...feasible.map((s) => s.totalValue));
+        return {
+          total: all.length,
+          feasibleCount: feasible.length,
+          bestValue,
+          bestSelections: feasible.filter((s) => s.totalValue === bestValue),
+          all,
+        };
+      }
+
+      return {
+        LIMITS,
+        DEFAULT_EXAMPLE,
+        parseIntegerInRange,
+        validateProblem,
+        evaluateSelection,
+        ratioOf,
+        computeCell,
+        buildDpTable,
+        traceback,
+        solveDp,
+        solveGreedy,
+        solveBruteForce,
+      };
+    })();
+
+    /**
+     * ============================================================================
+     * 2. 알고리즘 검증 모듈 (Required Tests, Invalid Cases, Cross-Check, Quiz)
+     * ============================================================================
+     */
+    const KnapsackVerify = (function () {
+      'use strict';
+
+      const REQUIRED_TESTS = Object.freeze([
+        { id: 'T1', name: '탐욕법의 한계', capacity: 10, expectNames: ['B', 'C'], expectWeight: 10, expectValue: 48, purpose: '탐욕법의 가치 30과 비교' },
+        { id: 'T2', name: '선택 가능한 물품 없음', capacity: 4, expectNames: [], expectWeight: 0, expectValue: 0, purpose: '모든 물품이 용량보다 큰 경우' },
+        { id: 'T3', name: '전체 물품 선택 가능', capacity: 16, expectNames: ['A', 'B', 'C'], expectWeight: 16, expectValue: 78, purpose: '전체가 들어가는 경우' },
+        { id: 'T4', name: '용량 0', capacity: 0, expectNames: [], expectWeight: 0, expectValue: 0, purpose: '경계 조건 처리' },
+      ]);
+
+      const INVALID_INPUT_CASES = Object.freeze([
+        { label: '빈 용량', capacity: '', items: [['A', '6', '30']], expect: /값을 입력/ },
+        { label: '음수 용량', capacity: '-3', items: [['A', '6', '30']], expect: /음수/ },
+        { label: '소수 용량', capacity: '2.5', items: [['A', '6', '30']], expect: /소수/ },
+        { label: '용량 31 (범위 초과)', capacity: '31', items: [['A', '6', '30']], expect: /0 이상 30 이하/ },
+        { label: '문자 무게 "abc"', capacity: '10', items: [['A', 'abc', '30']], expect: /숫자\(정수\)만/ },
+        { label: '무게 0', capacity: '10', items: [['A', '0', '30']], expect: /1 이상 30 이하/ },
+        { label: '음수 가치', capacity: '10', items: [['A', '6', '-5']], expect: /음수/ },
+        { label: '빈 이름', capacity: '10', items: [['', '6', '30']], expect: /이름을 입력/ },
+        { label: '이름 중복', capacity: '10', items: [['A', '6', '30'], ['A', '5', '24']], expect: /중복/ },
+        { label: '항목 0개', capacity: '10', items: [], expect: /1개 이상 10개 이하/ },
+        { label: '항목 11개', capacity: '10', items: Array.from({ length: 11 }, (_, i) => [`I${i}`, '1', '1']), expect: /1개 이상 10개 이하/ },
+      ]);
+
+      function checkProblem(K, problem) {
+        const dp = K.solveDp(problem);
+        const greedy = K.solveGreedy(problem);
+        const brute = K.solveBruteForce(problem);
+        const sel = dp.selection;
+        const checks = [
+          { label: '복원 조합의 총무게 ≤ 용량', ok: sel.totalWeight <= problem.capacity, detail: `${sel.totalWeight} ≤ ${problem.capacity}` },
+          { label: '복원 조합의 총가치 = dp[n][W]', ok: sel.totalValue === dp.optimalValue, detail: `${sel.totalValue} = ${dp.optimalValue}` },
+          { label: '동일 항목 중복 선택 없음', ok: new Set(sel.indices).size === sel.indices.length, detail: `선택 번호 [${sel.indices.map((i) => i + 1).join(', ') || '없음'}]` },
+          { label: 'DP 최적값 = 완전탐색 최적값', ok: dp.optimalValue === brute.bestValue, detail: `${dp.optimalValue} = ${brute.bestValue} (2^${problem.items.length} = ${brute.total}가지 전수 비교)` },
+          { label: '탐욕법 결과는 유효하며 DP 이하', ok: greedy.selection.feasible && greedy.selection.totalValue <= dp.optimalValue, detail: `탐욕 ${greedy.selection.totalValue} ≤ DP ${dp.optimalValue}` },
+        ];
+        return { dp, greedy, brute, checks, allOk: checks.every((c) => c.ok) };
+      }
+
+      function runRequiredTests(K) {
+        return REQUIRED_TESTS.map((test) => {
+          const problem = {
+            capacity: test.capacity,
+            items: K.DEFAULT_EXAMPLE.items.map((it) => ({ ...it })),
+          };
+          const r = checkProblem(K, problem);
+          const sel = r.dp.selection;
+          const actualNames = sel.items.map((it) => it.name);
+          const matchesExpectation =
+            actualNames.join(',') === test.expectNames.join(',') &&
+            sel.totalWeight === test.expectWeight &&
+            r.dp.optimalValue === test.expectValue;
+          return {
+            test,
+            actualNames,
+            actualWeight: sel.totalWeight,
+            actualValue: r.dp.optimalValue,
+            greedyNames: r.greedy.selection.items.map((it) => it.name),
+            greedyValue: r.greedy.selection.totalValue,
+            checks: r.checks,
+            pass: matchesExpectation && r.allOk,
+          };
+        });
+      }
+
+      function runInvalidInputTests(K) {
+        return INVALID_INPUT_CASES.map((c) => {
+          const res = K.validateProblem({
+            capacity: c.capacity,
+            items: c.items.map(([name, weight, value]) => ({ name, weight, value })),
+          });
+          const message = res.errors.find((e) => c.expect.test(e)) || res.errors[0] || '(오류 없음)';
+          const shown = c.items.length > 3 ? `항목 ${c.items.length}개` : c.items.map(([n, w, v]) => `${n || '""'}(${w},${v})`).join(' ');
+          return {
+            label: c.label,
+            input: `용량 "${c.capacity}" · ${shown || '항목 없음'}`,
+            message,
+            pass: !res.ok && c.expect.test(message),
+          };
+        });
+      }
+
+      function makeRandom(seed) {
+        let s = seed >>> 0;
+        return (lo, hi) => {
+          s = (Math.imul(s, 1103515245) + 12345) >>> 0;
+          return lo + (s % (hi - lo + 1));
+        };
+      }
+
+      function runRandomCrossCheck(K, count, seed = 20261213) {
+        const rand = makeRandom(seed);
+        let pass = 0;
+        let greedyMiss = 0;
+        let worstGap = 0;
+        const failures = [];
+        let smallestCounterexample = null;
+
+        for (let t = 0; t < count; t++) {
+          const n = rand(1, 10);
+          const items = Array.from({ length: n }, (_, i) => ({
+            name: String.fromCharCode(65 + i),
+            weight: rand(1, 30),
+            value: rand(0, 100),
+          }));
+          const problem = { capacity: rand(0, 30), items };
+          const r = checkProblem(K, problem);
+          if (r.allOk) pass++;
+          else if (failures.length < 5) failures.push(problem);
+
+          const gap = r.dp.optimalValue - r.greedy.selection.totalValue;
+          if (gap > 0) {
+            greedyMiss++;
+            worstGap = Math.max(worstGap, gap);
+            if (!smallestCounterexample || n < smallestCounterexample.items.length) {
+              smallestCounterexample = problem;
+            }
+          }
+        }
+        return { count, pass, fail: count - pass, greedyMiss, worstGap, failures, smallestCounterexample };
+      }
+
+      function quizChoices(table, step) {
+        const { i, w, item } = step;
+        const options = [{ value: step.result, kind: 'correct', note: '정답입니다!' }];
+        const add = (value, kind, note) => {
+          if (value !== null && !options.some((o) => o.value === value)) {
+            options.push({ value, kind, note });
+          }
+        };
+        add(step.excludeValue, 'exclude', `제외하는 경우(dp[${i - 1}][${w}])만 고려한 값입니다.`);
+        if (step.fits) {
+          add(step.includeValue, 'include', `포함하는 경우(${item.value} + dp[${i - 1}][${w - item.weight}])만 고려한 값입니다.`);
+          const sameRow = Math.max(table[i - 1][w], item.value + table[i][w - item.weight]);
+          add(sameRow, 'sameRow', `같은 행 dp[${i}][${w - item.weight}]를 참조하면 '${item.name}'을(를) 중복 선택하게 되어 0/1 조건을 위반합니다.`);
+        } else {
+          add(item.value, 'include', `'${item.name}'의 크기(${item.weight})가 현재 용량(${w})보다 커서 담을 수 없습니다.`);
+        }
+        return options.sort((a, b) => a.value - b.value);
+      }
+
+      return {
+        REQUIRED_TESTS,
+        INVALID_INPUT_CASES,
+        checkProblem,
+        runRequiredTests,
+        runInvalidInputTests,
+        runRandomCrossCheck,
+        quizChoices,
+      };
+    })();
+
+    /**
+     * ============================================================================
+     * 3. 산업 시나리오 메타데이터 및 UI 컨트롤러
+     * ============================================================================
+     */
+    (function () {
+      'use strict';
+      const K = Knapsack;
+      const V = KnapsackVerify;
+      const $ = (id) => document.getElementById(id);
+
+      const SCENARIOS = {
+        logistics: {
+          id: 'logistics',
+          tabLabel: '🚚 물류·운송',
+          title: '🚚 1톤 트럭 적재 최적화 시뮬레이터',
+          subtitle: '물류센터에서 1톤 트럭 한 대로 긴급 배송을 나갑니다. 적재 한도 안에서 총 운송 수익이 가장 큰 화물 조합을 찾아보세요.',
+          resourceLabel: '트럭 적재 한도',
+          resourceUnit: '×100kg',
+          itemLabel: '배송 화물',
+          weightLabel: '무게',
+          valueLabel: '운송 수익(만 원)',
+          condition01: '화물은 통째로 싣거나(1) 싣지 않음(0) — 분할·중복 적재 불가',
+          assumption: '단순화 가정: 실제 물류의 부피·배송 기한·운송 경로 등은 제외하고 무게 한 가지 제한과 화물별 고정 수익만 다룹니다.',
+          containerTitle: '🚚 트럭 적재함 시각화',
+          preset: {
+            capacity: '10',
+            items: [
+              { name: '냉장 의약품', weight: 2, value: 13 },
+              { name: '반도체 부품', weight: 4, value: 24 },
+              { name: '대형 가전', weight: 6, value: 33 },
+              { name: '생활용품', weight: 3, value: 12 },
+              { name: '식자재', weight: 7, value: 28 },
+              { name: '사무용품', weight: 1, value: 3 },
+            ],
+          },
+          randomNames: ['의약품', '반도체', '가전', '식자재', '의류', '도서', '정밀부품', '공구', '화장품', '완구'],
+        },
+        business: {
+          id: 'business',
+          tabLabel: '📊 사업 기획',
+          title: '📊 R&D 예산 배분 최적화 시뮬레이터',
+          subtitle: '기업의 한정된 연간 R&D 예산 안에서 예상 성과 점수의 합이 가장 높은 신규 사업 포트폴리오를 선정합니다.',
+          resourceLabel: '총 가용 예산',
+          resourceUnit: '억 원',
+          itemLabel: '신규 사업',
+          weightLabel: '소요 예산',
+          valueLabel: '성과 점수(점)',
+          condition01: '각 사업은 전액 추진(1)하거나 보류(0) — 일부 예산 분할 집행 불가',
+          assumption: '단순화 가정: 실제 경영의 투입 인력·사업 간 시너지·다년도 예산 이월 등은 제외하고 총예산 단일 제약만 반영합니다.',
+          containerTitle: '📊 가용 예산 배분 게이지',
+          preset: {
+            capacity: '12',
+            items: [
+              { name: 'AI 품질검사', weight: 5, value: 32 },
+              { name: '물류 자동화', weight: 6, value: 35 },
+              { name: '친환경 패키징', weight: 4, value: 22 },
+              { name: '해외 B2B몰', weight: 3, value: 16 },
+              { name: 'ERP 고도화', weight: 7, value: 38 },
+            ],
+          },
+          randomNames: ['AI도입', '클라우드', '신제품A', '해외진출', '자동화', '보안강화', '데이터허브', 'ESG사업', '모바일앱', 'CRM개선'],
+        },
+        production: {
+          id: 'production',
+          tabLabel: '⚙️ 생산 관리',
+          title: '⚙️ 스마트 팩토리 작업 스케줄링 시뮬레이터',
+          subtitle: '주간 가용 설비 작업 시간 내에 완료할 수 있는 작업들을 선택하여 예상 영업이익을 극대화합니다.',
+          resourceLabel: '가용 작업 시간',
+          resourceUnit: '시간',
+          itemLabel: '생산 작업',
+          weightLabel: '소요 시간',
+          valueLabel: '예상 이익(만 원)',
+          condition01: '작업은 공정 완료까지 수행(1)하거나 미수행(0) — 중간 중단·분할 불가',
+          assumption: '단순화 가정: 설비 교체 셋업 시간·작업 선후관계·원자재 재고 등은 제외하고 총 가용 작업 시간만 고려합니다.',
+          containerTitle: '⚙️ 가용 작업 시간 타임라인',
+          preset: {
+            capacity: '14',
+            items: [
+              { name: '정밀 금형 A', weight: 6, value: 36 },
+              { name: '배터리 모듈', weight: 5, value: 29 },
+              { name: '센서 조립', weight: 4, value: 22 },
+              { name: '외장 사출', weight: 3, value: 14 },
+              { name: '특수 코팅', weight: 8, value: 44 },
+            ],
+          },
+          randomNames: ['금형가공', '모듈조립', '열처리', '표면코팅', '품질테스트', '포장공정', '레이저절단', '용접라인', '도장작업', '검수출하'],
+        },
+        content: {
+          id: 'content',
+          tabLabel: '🎬 콘텐츠 운영',
+          title: '🎬 엣지 서버 콘텐츠 편성 최적화 시뮬레이터',
+          subtitle: '제한된 지역 캐시 서버 저장 공간에 어떤 미디어 콘텐츠를 보관해야 전체 활용도 점수가 최대가 될지 결정합니다.',
+          resourceLabel: '서버 저장 공간',
+          resourceUnit: 'GB',
+          itemLabel: '미디어 콘텐츠',
+          weightLabel: '파일 용량',
+          valueLabel: '활용도 점수',
+          condition01: '콘텐츠는 원본 전체 보관(1)하거나 제외(0) — 파일 일부만 저장 불가',
+          assumption: '단순화 가정: 네트워크 대역폭·실시간 스트리밍 트래픽·저작권 만료일 등은 제외하고 저장 공간 단일 제한만 반영합니다.',
+          containerTitle: '🎬 캐시 서버 스토리지 블록',
+          preset: {
+            capacity: '15',
+            items: [
+              { name: '4K 다큐 시리즈', weight: 7, value: 40 },
+              { name: '인기 드라마', weight: 5, value: 30 },
+              { name: '스포츠 하이라이트', weight: 4, value: 23 },
+              { name: '키즈 애니메이션', weight: 3, value: 15 },
+              { name: '독립 영화선', weight: 6, value: 31 },
+            ],
+          },
+          randomNames: ['4K영화', '예능특집', '드라마전편', '스포츠생중계', '애니메이션', '다큐멘터리', '음악콘서트', '교육강좌', '게임중계', '단편선'],
+        },
+      };
+
+      const CARGO_COLORS = [
+        '#2563eb', '#d97706', '#059669', '#dc2626', '#7c3aed',
+        '#0891b2', '#ea580c', '#4f46e5', '#db2777', '#0d9488',
+      ];
+
+      function el(tag, attrs, ...children) {
+        const node = document.createElement(tag);
+        for (const [key, val] of Object.entries(attrs || {})) {
+          if (val === undefined || val === null || val === false) continue;
+          if (key === 'class') node.className = val;
+          else if (key.startsWith('on')) node.addEventListener(key.slice(2), val);
+          else node.setAttribute(key, val === true ? '' : String(val));
+        }
+        for (const child of children.flat()) {
+          if (child === null || child === undefined || child === false) continue;
+          node.append(child instanceof Node ? child : document.createTextNode(String(child)));
+        }
+        return node;
+      }
+
+      const fmtRatio = (r) => (Number.isFinite(r) ? r.toFixed(2) : '-');
+      const listNames = (items) => (items.length ? items.map((it) => it.name).join(', ') : '선택 없음');
+
+      function showToast(message) {
+        const container = $('toast-container');
+        if (!container) return;
+        const toast = el('div', {
+          class: 'anim-slide bg-slate-900 text-white text-xs sm:text-sm font-semibold px-4 py-2.5 rounded-full shadow-xl border border-slate-700',
+          role: 'status',
+        }, message);
+        container.replaceChildren(toast);
+        setTimeout(() => {
+          if (toast.parentNode) toast.remove();
+        }, 2600);
+      }
+
+      // Application State
+      let nextId = 1;
+      const state = {
+        scenarioKey: 'logistics',
+        activePreset: 'default',
+        rawCapacity: '',
+        rawItems: [],
+        picks: new Set(),
+        problem: null,
+        errors: [],
+        solution: null,
+        greedy: null,
+        stepIndex: 0,
+        autoTimer: null,
+        showAnswer: true,
+        inspect: null,
+        traceIdx: null,
+        quiz: { on: false, asked: 0, correct: 0, question: null, feedback: null },
+        prevOver: false,
+        prevPickCount: 0,
+      };
+
+      const curScenario = () => SCENARIOS[state.scenarioKey];
+      const isDone = () => state.solution !== null && state.stepIndex >= state.solution.steps.length;
+      const isRevealed = () => state.solution !== null && state.showAnswer;
+
+      function updatePresetButtons() {
+        document.querySelectorAll('[data-preset]').forEach((btn) => {
+          const isSelected = btn.dataset.preset === state.activePreset;
+          btn.className = isSelected
+            ? 'px-3 py-1.5 rounded-lg text-xs font-bold bg-blue-600 text-white border border-blue-600 shadow-xs transition cursor-pointer'
+            : 'px-3 py-1.5 rounded-lg text-xs font-semibold bg-slate-100 text-slate-700 hover:bg-slate-200 border border-slate-200 transition cursor-pointer';
+          btn.setAttribute('aria-pressed', isSelected);
+        });
+      }
+
+      function clearViewModes() {
+        state.inspect = null;
+        state.traceIdx = null;
+        state.quiz.question = null;
+        state.quiz.feedback = null;
+      }
+
+      function onInputChanged({ notify = true, preservePreset = false } = {}) {
+        if (!preservePreset && state.activePreset !== null) {
+          state.activePreset = null;
+          updatePresetButtons();
+        }
+        const hadProgress = state.stepIndex > 0;
+        stopAuto();
+        const res = K.validateProblem({
+          capacity: state.rawCapacity,
+          items: state.rawItems.map(({ name, weight, value }) => ({ name, weight, value })),
+        });
+        state.errors = res.errors;
+        state.problem = res.problem;
+        state.solution = res.ok ? K.solveDp(res.problem) : null;
+        state.greedy = res.ok ? K.solveGreedy(res.problem) : null;
+        state.stepIndex = 0;
+        clearViewModes();
+        state.quiz.asked = 0;
+        state.quiz.correct = 0;
+
+        const notice = $('reset-notice');
+        notice.hidden = !(notify && hadProgress);
+        renderAllExceptInputs();
+      }
+
+      function applyScenarioMeta() {
+        const sc = curScenario();
+        $('hero-title').textContent = sc.title;
+        $('hero-subtitle').textContent = sc.subtitle;
+
+        const tabs = $('scenario-tabs');
+        tabs.replaceChildren(
+          ...Object.values(SCENARIOS).map((s) => {
+            const active = s.id === state.scenarioKey;
+            return el('button', {
+              type: 'button',
+              role: 'tab',
+              'aria-selected': active,
+              class: active
+                ? 'px-3 py-1.5 rounded-xl text-xs font-bold bg-blue-500 text-white shadow-sm cursor-pointer transition'
+                : 'px-3 py-1.5 rounded-xl text-xs font-semibold bg-white/10 hover:bg-white/20 text-slate-200 border border-white/10 cursor-pointer transition',
+              onclick: () => switchScenario(s.id),
+            }, s.tabLabel);
+          })
+        );
+
+        $('scenario-cards').replaceChildren(
+          infoCard('자원 제한 (W)', `${sc.resourceLabel} (${sc.resourceUnit})`, 'bg-blue-50/70 border-blue-100 text-blue-900 hover:bg-blue-100/90 hover:border-blue-300'),
+          infoCard('선택 대상 (항목)', sc.itemLabel, 'bg-indigo-50/70 border-indigo-100 text-indigo-900 hover:bg-indigo-100/90 hover:border-indigo-300'),
+          infoCard('최대화할 가치', sc.valueLabel, 'bg-emerald-50/70 border-emerald-100 text-emerald-900 hover:bg-emerald-100/90 hover:border-emerald-300'),
+          infoCard('0/1 조건', sc.condition01, 'bg-amber-50/70 border-amber-100 text-amber-900 hover:bg-amber-100/90 hover:border-amber-300')
+        );
+        $('scenario-assumption').textContent = sc.assumption;
+
+        $('label-capacity').innerHTML = `${sc.resourceLabel} W <span class="text-xs font-normal text-slate-500">(${sc.resourceUnit})</span>`;
+        $('th-item-name').textContent = `${sc.itemLabel} 이름`;
+        $('th-item-weight').textContent = `${sc.weightLabel} (${sc.resourceUnit})`;
+        $('th-item-value').textContent = sc.valueLabel;
+        $('btn-add-label').textContent = `${sc.itemLabel} 추가`;
+        $('container-label').textContent = sc.containerTitle;
+      }
+
+      function infoCard(tag, desc, cls) {
+        return el('div', { class: `p-3 rounded-xl border transition-colors duration-200 ${cls}` },
+          el('div', { class: 'text-[11px] font-bold uppercase tracking-wide opacity-75 mb-1' }, tag),
+          el('div', { class: 'text-xs sm:text-sm font-semibold leading-snug' }, desc)
+        );
+      }
+
+      function switchScenario(key) {
+        if (!SCENARIOS[key]) return;
+        state.scenarioKey = key;
+        applyScenarioMeta();
+        loadPreset('scenario');
+        showToast(`${SCENARIOS[key].tabLabel} 시나리오 예제를 불러왔습니다.`);
+      }
+
+      function loadPreset(type) {
+        const sc = curScenario();
+        let data;
+        if (type === 'default') {
+          data = {
+            capacity: String(K.DEFAULT_EXAMPLE.capacity),
+            items: K.DEFAULT_EXAMPLE.items.map((it) => ({ ...it })),
+          };
+        } else if (type === 'scenario') {
+          data = {
+            capacity: sc.preset.capacity,
+            items: sc.preset.items.map((it) => ({ ...it })),
+          };
+        } else {
+          const rand = (lo, hi) => lo + Math.floor(Math.random() * (hi - lo + 1));
+          const count = rand(4, 7);
+          const names = [...sc.randomNames].sort(() => Math.random() - 0.5).slice(0, count);
+          data = {
+            capacity: String(rand(8, 18)),
+            items: names.map((name) => ({
+              name,
+              weight: rand(1, 9),
+              value: rand(5, 42),
+            })),
+          };
+        }
+
+        state.activePreset = type;
+        updatePresetButtons();
+        state.rawCapacity = data.capacity;
+        state.rawItems = data.items.map((it) => ({
+          id: nextId++,
+          name: it.name,
+          weight: String(it.weight),
+          value: String(it.value),
+        }));
+        state.picks.clear();
+        renderInputs();
+        onInputChanged({ notify: false, preservePreset: true });
+      }
+
+      function loadRequiredTestIntoSim(cap) {
+        state.activePreset = null;
+        updatePresetButtons();
+        state.rawCapacity = String(cap);
+        state.rawItems = K.DEFAULT_EXAMPLE.items.map((it) => ({
+          id: nextId++,
+          name: it.name,
+          weight: String(it.weight),
+          value: String(it.value),
+        }));
+        state.picks.clear();
+        renderInputs();
+        onInputChanged({ notify: false, preservePreset: true });
+        showToast(`필수 테스트 조건(기본 예제, 용량 W=${cap})을 적용했습니다.`);
+      }
+
+      function addItem() {
+        if (state.rawItems.length >= K.LIMITS.MAX_ITEMS) return;
+        const used = new Set(state.rawItems.map((it) => it.name));
+        let label = '';
+        for (let c = 65; c <= 90; c++) {
+          const ch = String.fromCharCode(c);
+          if (!used.has(ch)) {
+            label = ch;
+            break;
+          }
+        }
+        state.rawItems.push({
+          id: nextId++,
+          name: label || `${curScenario().itemLabel}${state.rawItems.length + 1}`,
+          weight: '2',
+          value: '10',
+        });
+        renderInputs();
+        onInputChanged();
+      }
+
+      function removeItem(id) {
+        if (state.rawItems.length <= 1) return;
+        state.rawItems = state.rawItems.filter((it) => it.id !== id);
+        state.picks.delete(id);
+        renderInputs();
+        onInputChanged();
+      }
+
+      function togglePick(id) {
+        if (state.picks.has(id)) state.picks.delete(id);
+        else state.picks.add(id);
+        renderPicker();
+        renderCompare();
+      }
+
+      function toggleAnswer() {
+        state.showAnswer = !state.showAnswer;
+        renderPicker();
+        renderCompare();
+      }
+
+      // Execution Stepper Controls
+      function nextStep() {
+        if (!state.solution || isDone()) return;
+        if (state.quiz.on) {
+          if (state.quiz.question) return;
+          state.inspect = null;
+          state.traceIdx = null;
+          state.quiz.feedback = null;
+          state.quiz.question = state.solution.steps[state.stepIndex];
+          renderRun();
+          return;
+        }
+        step(1);
+      }
+
+      function answerQuiz(choice) {
+        const q = state.quiz.question;
+        if (!q) return;
+        if (choice) {
+          state.quiz.asked++;
+          if (choice.kind === 'correct') state.quiz.correct++;
+        }
+        state.quiz.question = null;
+        step(1);
+        state.quiz.feedback = choice ? { choice, step: q } : null;
+        renderStepExplain();
+        renderQuizScore();
+      }
+
+      function step(delta) {
+        if (!state.solution) return;
+        clearViewModes();
+        const total = state.solution.steps.length;
+        state.stepIndex = Math.min(total, Math.max(0, state.stepIndex + delta));
+        if (isDone()) {
+          stopAuto();
+          state.showAnswer = true;
+          renderPicker();
+        }
+        renderRun();
+      }
+
+      function runToEnd() {
+        if (!state.solution) return;
+        stopAuto();
+        clearViewModes();
+        state.stepIndex = state.solution.steps.length;
+        state.showAnswer = true;
+        renderPicker();
+        renderRun();
+      }
+
+      function resetRun() {
+        stopAuto();
+        clearViewModes();
+        state.stepIndex = 0;
+        renderRun();
+      }
+
+      function toggleAuto() {
+        if (state.autoTimer) {
+          stopAuto();
+          return;
+        }
+        if (!state.solution || isDone()) return;
+        const tick = () => {
+          step(1);
+          if (!isDone()) {
+            state.autoTimer = setTimeout(tick, Number($('speed').value));
+          }
+        };
+        state.autoTimer = setTimeout(tick, 0);
+        renderControls();
+      }
+
+      function stopAuto() {
+        if (state.autoTimer) {
+          clearTimeout(state.autoTimer);
+          state.autoTimer = null;
+        }
+        renderControls();
+      }
+
+      // Rendering: Inputs
+      function fieldError(raw, min, max) {
+        return !K.parseIntegerInRange(raw, '', min, max).ok;
+      }
+
+      function renderInputs() {
+        $('capacity').value = state.rawCapacity;
+        const body = $('items-body');
+        body.replaceChildren(
+          ...state.rawItems.map((it, idx) => {
+            const bind = (field) => (e) => {
+              it[field] = e.target.value;
+              refreshFieldStates();
+              onInputChanged();
+            };
+            return el('tr', { 'data-id': it.id, class: 'hover:bg-slate-50/80 transition-colors' },
+              el('td', { class: 'py-2 px-3 text-center font-mono text-xs font-bold text-slate-500' }, idx + 1),
+              el('td', { class: 'py-2 px-3' },
+                el('input', {
+                  type: 'text',
+                  value: it.name,
+                  maxlength: 20,
+                  'aria-label': `${idx + 1}번 항목 이름`,
+                  class: 'w-full min-w-[110px] px-2.5 py-1.5 rounded-lg border border-slate-300 text-xs sm:text-sm font-medium focus:outline-none focus:border-blue-500 focus:ring-2 focus:ring-blue-100',
+                  oninput: bind('name'),
+                })
+              ),
+              el('td', { class: 'py-2 px-3' },
+                el('input', {
+                  type: 'text',
+                  inputmode: 'numeric',
+                  value: it.weight,
+                  'data-field': 'weight',
+                  'aria-label': `${idx + 1}번 항목 무게`,
+                  class: 'w-20 px-2.5 py-1.5 rounded-lg border border-slate-300 font-mono text-xs sm:text-sm text-right focus:outline-none focus:border-blue-500 focus:ring-2 focus:ring-blue-100',
+                  oninput: bind('weight'),
+                })
+              ),
+              el('td', { class: 'py-2 px-3' },
+                el('input', {
+                  type: 'text',
+                  inputmode: 'numeric',
+                  value: it.value,
+                  'data-field': 'value',
+                  'aria-label': `${idx + 1}번 항목 가치`,
+                  class: 'w-20 px-2.5 py-1.5 rounded-lg border border-slate-300 font-mono text-xs sm:text-sm text-right focus:outline-none focus:border-blue-500 focus:ring-2 focus:ring-blue-100',
+                  oninput: bind('value'),
+                })
+              ),
+              el('td', { class: 'py-2 px-3 text-right font-mono text-xs text-slate-600', 'data-field': 'ratio' }, '-'),
+              el('td', { class: 'py-2 px-3 text-center' },
+                el('button', {
+                  type: 'button',
+                  title: '항목 삭제',
+                  'aria-label': `${idx + 1}번 항목 삭제`,
+                  disabled: state.rawItems.length <= 1,
+                  class: 'px-2 py-1 rounded-lg text-xs font-semibold text-red-600 hover:bg-red-50 disabled:opacity-30 disabled:cursor-not-allowed transition cursor-pointer',
+                  onclick: () => removeItem(it.id),
+                }, '✕')
+              )
+            );
+          })
+        );
+
+        $('add-item').disabled = state.rawItems.length >= K.LIMITS.MAX_ITEMS;
+        $('item-count-badge').textContent = `(${state.rawItems.length}/10)`;
+        refreshFieldStates();
+      }
+
+      function refreshFieldStates() {
+        const L = K.LIMITS;
+        const capBad = fieldError(state.rawCapacity, L.MIN_CAPACITY, L.MAX_CAPACITY);
+        $('capacity').classList.toggle('bg-red-50', capBad);
+        $('capacity').classList.toggle('text-red-700', capBad);
+
+        for (const it of state.rawItems) {
+          const row = document.querySelector(`tr[data-id="${it.id}"]`);
+          if (!row) continue;
+          const wBad = fieldError(it.weight, L.MIN_WEIGHT, L.MAX_WEIGHT);
+          const vBad = fieldError(it.value, L.MIN_VALUE, L.MAX_VALUE);
+          const nBad = it.name.trim() === '';
+
+          const wInput = row.querySelector('[data-field=weight]');
+          const vInput = row.querySelector('[data-field=value]');
+          const nInput = row.querySelector('input[type=text]');
+
+          wInput.classList.toggle('border-red-500', wBad);
+          wInput.classList.toggle('bg-red-50', wBad);
+          vInput.classList.toggle('border-red-500', vBad);
+          vInput.classList.toggle('bg-red-50', vBad);
+          nInput.classList.toggle('border-red-500', nBad);
+          nInput.classList.toggle('bg-red-50', nBad);
+
+          row.querySelector('[data-field=ratio]').textContent =
+            wBad || vBad ? '-' : fmtRatio(Number(it.value) / Number(it.weight));
+        }
+      }
+
+      function renderAllExceptInputs() {
+        renderErrors();
+        renderPicker();
+        renderRun();
+      }
+
+      function renderErrors() {
+        const box = $('errors');
+        box.hidden = state.errors.length === 0;
+        if (state.errors.length === 0) {
+          box.replaceChildren();
+          return;
+        }
+        box.replaceChildren(
+          el('div', { class: 'font-bold mb-1 flex items-center gap-1.5' }, '⚠️ 입력 오류 안내 — 아래 항목을 수정해 주세요:'),
+          el('ul', { class: 'list-disc pl-5 space-y-0.5' }, state.errors.map((msg) => el('li', {}, msg)))
+        );
+      }
+
+      function userSelection() {
+        if (!state.problem) return null;
+        const indices = state.rawItems
+          .map((it, idx) => (state.picks.has(it.id) ? idx : -1))
+          .filter((i) => i >= 0);
+        return K.evaluateSelection(state.problem.items, indices, state.problem.capacity);
+      }
+
+      // Rendering: Step 2 Picker & Resource Gauge
+      function renderPicker() {
+        const picker = $('picker');
+        const summary = $('pick-summary');
+        const sc = curScenario();
+
+        if (!state.problem) {
+          picker.replaceChildren(
+            el('div', { class: 'col-span-full p-4 rounded-xl bg-slate-50 border border-dashed border-slate-300 text-xs text-slate-500 text-center' },
+              '입력 오류를 먼저 해결하면 항목을 직접 선택할 수 있습니다.'
+            )
+          );
+          summary.replaceChildren();
+          renderContainer(null);
+          return;
+        }
+
+        picker.replaceChildren(
+          ...state.rawItems.map((it, idx) => {
+            const item = state.problem.items[idx];
+            const picked = state.picks.has(it.id);
+            const isOpt = isRevealed() && state.solution.selection.indices.includes(idx);
+
+            return el('button', {
+              type: 'button',
+              'aria-pressed': picked,
+              class: picked
+                ? 'relative text-left p-3 rounded-xl border-2 border-indigo-600 bg-indigo-50/80 hover:bg-indigo-100 hover:border-indigo-700 shadow-xs transition-all duration-200 cursor-pointer'
+                : 'relative text-left p-3 rounded-xl border border-slate-200 bg-white hover:border-indigo-400 hover:bg-indigo-50/70 hover:shadow-sm transition-all duration-200 cursor-pointer',
+              onclick: () => togglePick(it.id),
+            },
+              isOpt
+                ? el('span', { class: 'absolute -top-2 right-2 px-2 py-0.5 rounded-full text-[10px] font-extrabold bg-amber-400 text-slate-900 shadow-2xs' }, '🏆 DP 최적')
+                : null,
+              el('div', { class: 'flex items-center justify-between gap-1' },
+                el('span', { class: 'font-bold text-xs sm:text-sm text-slate-900 truncate' },
+                  `${picked ? '☑ ' : '☐ '}${item.name}`
+                ),
+                el('span', { class: 'font-mono text-[11px] px-1.5 py-0.5 rounded bg-slate-100 text-slate-600 shrink-0' },
+                  `효율 ${fmtRatio(K.ratioOf(item))}`
+                )
+              ),
+              el('div', { class: 'mt-1.5 flex items-center gap-3 text-xs text-slate-600' },
+                el('span', {}, `${sc.weightLabel} `, el('strong', { class: 'font-mono text-slate-800' }, item.weight)),
+                el('span', {}, '가치 ', el('strong', { class: 'font-mono text-indigo-700' }, item.value))
+              )
+            );
+          })
+        );
+
+        const sel = userSelection();
+        const cap = state.problem.capacity;
+        const remain = cap - sel.totalWeight;
+
+        summary.replaceChildren(
+          el('div', { class: 'grid grid-cols-3 gap-2 text-center' },
+            el('div', { class: 'bg-white hover:bg-blue-50/70 hover:border-blue-300 transition-colors duration-200 p-2 rounded-lg border border-slate-200/80' },
+              el('div', { class: 'text-[11px] text-slate-500' }, `총 ${sc.weightLabel}`),
+              el('div', { class: `font-mono text-base sm:text-lg font-extrabold ${sel.feasible ? 'text-slate-900' : 'text-red-600'}` }, `${sel.totalWeight} / ${cap}`)
+            ),
+            el('div', { class: 'bg-white hover:bg-indigo-50/70 hover:border-indigo-300 transition-colors duration-200 p-2 rounded-lg border border-slate-200/80' },
+              el('div', { class: 'text-[11px] text-slate-500' }, '총 가치'),
+              el('div', { class: 'font-mono text-base sm:text-lg font-extrabold text-indigo-700' }, sel.totalValue)
+            ),
+            el('div', { class: 'bg-white hover:bg-emerald-50/70 hover:border-emerald-300 transition-colors duration-200 p-2 rounded-lg border border-slate-200/80' },
+              el('div', { class: 'text-[11px] text-slate-500' }, '남은 용량'),
+              el('div', { class: `font-mono text-base sm:text-lg font-extrabold ${remain >= 0 ? 'text-emerald-700' : 'text-red-600'}` }, remain)
+            )
+          ),
+          sel.feasible
+            ? el('div', { class: 'text-xs font-semibold text-emerald-700 bg-emerald-50 border border-emerald-200 px-3 py-2 rounded-lg flex items-center justify-between' },
+                el('span', {}, `✔ 용량 제한 이내 — 유효한 조합 (${sel.items.length}개 선택)`),
+                el('span', { class: 'font-mono' }, cap > 0 ? `점유율 ${Math.round((sel.totalWeight / cap) * 100)}%` : '용량 0')
+              )
+            : el('div', { class: 'text-xs font-bold text-red-700 bg-red-50 border border-red-200 px-3 py-2 rounded-lg' },
+                `✖ 용량 ${-remain} 초과! 제한 한도를 넘은 조합은 유효하지 않은 해입니다.`
+              )
+        );
+
+        renderContainer(sel);
+      }
+
+      function renderContainer(sel) {
+        const bed = $('visual-container-bed');
+        const wrap = $('visual-container-wrap');
+        const truckBody = $('truck-body');
+        if (!sel || !state.problem) {
+          bed.replaceChildren();
+          $('container-ratio-text').textContent = '-';
+          return;
+        }
+
+        const cap = state.problem.capacity;
+        const scale = Math.max(cap, sel.totalWeight, 1);
+        $('container-ratio-text').textContent = `${sel.totalWeight} / ${cap} (${curScenario().resourceUnit})`;
+        $('container-mid-tick').textContent = cap > 0 ? `${Math.floor(cap / 2)}` : '';
+        $('container-max-tick').textContent = `적재 한도 W=${cap}`;
+
+        const blocks = state.rawItems
+          .map((it, idx) => ({ it, idx }))
+          .filter(({ it }) => state.picks.has(it.id))
+          .map(({ it, idx }) => {
+            const item = state.problem.items[idx];
+            const pct = (item.weight / scale) * 100;
+            return el('div', {
+              class: 'cargo-drop h-full rounded-md text-white flex flex-col items-center justify-center px-1 overflow-hidden shadow-sm border border-white/50',
+              style: `flex-basis:${pct}%; background-color:${CARGO_COLORS[idx % CARGO_COLORS.length]}`,
+              title: `${item.name}: 무게 ${item.weight}, 가치 ${item.value}`,
+            },
+              el('span', { class: 'text-[11px] font-bold truncate max-w-full drop-shadow-2xs' }, item.name),
+              el('span', { class: 'text-[10px] font-mono opacity-95' }, `${item.weight}`)
+            );
+          });
+
+        const children = [...blocks];
+        if (cap === 0 && blocks.length === 0) {
+          children.push(el('div', { class: 'w-full h-full flex items-center justify-center text-xs text-slate-500 font-medium' }, `${curScenario().resourceLabel} W=0 (선택할 수 있는 여유 없음)`));
+        } else if (blocks.length === 0) {
+          children.push(el('div', { class: 'w-full h-full flex items-center justify-center text-xs text-slate-500 font-medium' }, `비어 있음 · 위 카드를 눌러 ${curScenario().itemLabel}을(를) 선택해 보세요`));
+        }
+
+        if (sel.totalWeight > cap) {
+          const capPct = (cap / scale) * 100;
+          children.push(
+            el('div', {
+              class: 'overflow-stripes absolute top-0 bottom-0 right-0 border-l-2 border-dashed border-red-600 flex items-start justify-center pt-1 pointer-events-none',
+              style: `left:${capPct}%`,
+            },
+              el('span', { class: 'bg-red-600 text-white text-[10px] font-extrabold px-1.5 py-0.5 rounded shadow-2xs' }, '초과!')
+            )
+          );
+          if (!state.prevOver) {
+            wrap.classList.remove('container-shake');
+            void wrap.offsetWidth;
+            wrap.classList.add('container-shake');
+          }
+        } else if (blocks.length > state.prevPickCount && truckBody) {
+          truckBody.classList.remove('truck-bounce');
+          void truckBody.offsetWidth;
+          truckBody.classList.add('truck-bounce');
+        }
+        state.prevOver = !sel.feasible;
+        state.prevPickCount = blocks.length;
+        bed.replaceChildren(...children);
+      }
+
+      // Rendering: Step 3 DP Matrix & Explanation
+      function renderControls() {
+        const has = state.solution !== null;
+        const total = has ? state.solution.steps.length : 0;
+        $('btn-prev').disabled = !has || state.stepIndex === 0 || !!state.autoTimer;
+        $('btn-step').disabled = !has || isDone() || !!state.autoTimer || !!state.quiz.question;
+        $('btn-step').textContent = state.quiz.on ? '다음 칸 예측 ▶' : '다음 단계 ▶';
+        $('btn-run').disabled = !has || isDone();
+        $('btn-auto').disabled = !has || (isDone() && !state.autoTimer) || total === 0 || state.quiz.on;
+        $('btn-auto').textContent = state.autoTimer ? '일시정지 ❚❚' : '자동 재생 ▷';
+        $('btn-reset').disabled = !has || (state.stepIndex === 0 && !state.autoTimer);
+      }
+
+      function renderRun() {
+        renderControls();
+        renderProgress();
+        renderDpTable();
+        renderStepExplain();
+        renderResult();
+        renderCompare();
+        renderLabLive();
+        renderQuizScore();
+      }
+
+      function renderQuizScore() {
+        const box = $('quiz-score');
+        box.hidden = !state.quiz.on;
+        const { asked, correct } = state.quiz;
+        box.textContent = asked ? `정답률: ${correct}/${asked} (${Math.round((correct / asked) * 100)}%)` : '정답률: 0/0';
+      }
+
+      function renderProgress() {
+        const box = $('progress');
+        if (!state.solution) {
+          box.textContent = '입력 오류를 수정하면 실행할 수 있습니다.';
+          return;
+        }
+        const total = state.solution.steps.length;
+        if (total === 0) {
+          box.textContent = '용량 W=0이므로 모든 초기값이 0이며 계산이 완료되었습니다.';
+          return;
+        }
+        box.textContent = isDone()
+          ? `진행 완료 (${total} / ${total}칸) · 주황색 테두리는 역추적 경로입니다.`
+          : `진행률: ${state.stepIndex} / ${total} 칸 계산됨`;
+      }
+
+      function currentStep() {
+        if (!state.solution || state.stepIndex === 0) return null;
+        return state.solution.steps[state.stepIndex - 1];
+      }
+
+      function stepAt(i, w) {
+        return state.solution.steps[(i - 1) * state.problem.capacity + (w - 1)];
+      }
+
+      function highlightTarget() {
+        const fromStep = (s) => ({ cur: { i: s.i, w: s.w }, ex: s.excludeRef, in: s.includeRef });
+        if (state.inspect) return fromStep(stepAt(state.inspect.i, state.inspect.w));
+        if (state.quiz.question) return fromStep(state.quiz.question);
+        if (isDone() && state.traceIdx !== null) {
+          const t = state.solution.trace[state.traceIdx];
+          if (!t) return null;
+          return { cur: { i: t.i, w: t.w }, ex: { i: t.i - 1, w: t.w }, in: t.taken ? { i: t.i - 1, w: t.nextW } : null };
+        }
+        const cur = currentStep();
+        return cur && !isDone() ? fromStep(cur) : null;
+      }
+
+      function onDpCellActivate(event) {
+        const td = event.target.closest('td[data-i]');
+        if (!td || !td.classList.contains('clickable') || state.quiz.question) return;
+        stopAuto();
+        state.inspect = { i: Number(td.dataset.i), w: Number(td.dataset.w) };
+        state.traceIdx = null;
+        state.quiz.feedback = null;
+        renderDpTable();
+        renderStepExplain();
+      }
+
+      function renderDpTable() {
+        const table = $('dp-table');
+        if (!state.solution) {
+          table.replaceChildren();
+          return;
+        }
+        const { items, capacity } = state.problem;
+        const { table: dp, trace } = state.solution;
+        const done = isDone();
+        const tracing = done && state.traceIdx !== null;
+
+        const computed = (i, w) => i === 0 || w === 0 || (i - 1) * capacity + (w - 1) < state.stepIndex;
+        const focus = highlightTarget();
+        const pathCells = new Set();
+        const takenRows = new Set();
+
+        if (done) {
+          const shown = tracing ? trace.slice(0, state.traceIdx + 1) : trace;
+          for (const t of shown) {
+            pathCells.add(`${t.i},${t.w}`);
+            if (t.taken) takenRows.add(t.i);
+          }
+          if (!tracing || state.traceIdx >= trace.length) {
+            pathCells.add(`0,${trace.length ? trace[trace.length - 1].nextW : capacity}`);
+          }
+        }
+
+        const head = el('tr', {},
+          el('th', { class: 'row-head text-xs font-mono' }, 'i \\ w'),
+          Array.from({ length: capacity + 1 }, (_, w) => el('th', { class: 'font-mono text-xs' }, w))
+        );
+
+        const rows = [];
+        for (let i = 0; i <= items.length; i++) {
+          const label = i === 0
+            ? el('th', { class: 'row-head text-xs' }, 'i=0 ', el('span', { class: 'text-slate-400 font-normal' }, '(초기)'))
+            : el('th', { class: 'row-head text-xs' },
+                el('div', {}, `i=${i} ${items[i - 1].name}`),
+                el('div', { class: 'text-[10px] font-normal text-slate-500 font-mono' }, `w=${items[i - 1].weight}, v=${items[i - 1].value}`)
+              );
+
+          const cells = [];
+          for (let w = 0; w <= capacity; w++) {
+            const classes = ['font-mono'];
+            const isInit = i === 0 || w === 0;
+            const isComp = computed(i, w);
+            if (isInit) classes.push('init');
+            if (!isComp) classes.push('pending');
+
+            const isQuizCell = state.quiz.question && state.quiz.question.i === i && state.quiz.question.w === w;
+            if (focus) {
+              if (focus.cur.i === i && focus.cur.w === w) classes.push('cur', 'anim-pop');
+              else if (focus.ex && focus.ex.i === i && focus.ex.w === w) classes.push('ex');
+              else if (focus.in && focus.in.i === i && focus.in.w === w) classes.push('in');
+            }
+            if (isComp && i > 0 && w > 0) classes.push('clickable');
+            if (done && pathCells.has(`${i},${w}`)) classes.push('path');
+            if (done && !tracing && i === items.length && w === capacity) classes.push('final');
+
+            cells.push(
+              el('td', {
+                class: classes.join(' '),
+                title: `dp[${i}][${w}]`,
+                'data-i': i,
+                'data-w': w,
+                tabindex: isComp && i > 0 && w > 0 ? 0 : null,
+              }, isQuizCell ? '?' : isComp ? dp[i][w] : '·')
+            );
+          }
+          rows.push(el('tr', { class: done && takenRows.has(i) ? 'taken' : '' }, label, cells));
+        }
+        table.replaceChildren(el('thead', {}, head), el('tbody', {}, rows));
+
+        const curCell = table.querySelector('td.cur');
+        if (curCell) curCell.scrollIntoView({ block: 'nearest', inline: 'nearest' });
+      }
+
+      function renderStepExplain() {
+        const box = $('step-explain');
+        if (!state.solution) {
+          box.replaceChildren(el('p', { class: 'text-xs text-slate-500' }, '입력을 올바르게 수정하면 단계별 계산 근거가 표시됩니다.'));
+          return;
+        }
+        if (state.quiz.question) {
+          box.replaceChildren(...quizQuestionView(state.quiz.question));
+          return;
+        }
+        if (state.inspect) {
+          const s = stepAt(state.inspect.i, state.inspect.w);
+          box.replaceChildren(
+            el('div', { class: 'flex items-center justify-between mb-2 pb-2 border-b border-slate-200' },
+              el('span', { class: 'text-xs font-bold text-blue-700' }, `🔍 선택한 칸 조회: dp[${s.i}][${s.w}]`),
+              el('button', {
+                type: 'button',
+                class: 'text-xs text-slate-500 hover:text-slate-800 px-2 py-0.5 rounded bg-white border border-slate-200 cursor-pointer',
+                onclick: () => {
+                  state.inspect = null;
+                  renderDpTable();
+                  renderStepExplain();
+                },
+              }, '닫기 ✕')
+            ),
+            ...stepExplanation(s, `dp[${s.i}][${s.w}] 계산 과정`)
+          );
+          return;
+        }
+        if (isDone() && state.traceIdx !== null) {
+          box.replaceChildren(...traceExplanation(state.traceIdx));
+          return;
+        }
+
+        const s = currentStep();
+        if (!s) {
+          box.replaceChildren(
+            el('h3', { class: 'text-sm font-bold text-slate-900 mb-2' }, '💡 계산 시작 전 (초기 상태)'),
+            el('p', { class: 'text-xs text-slate-600 leading-relaxed mb-2' },
+              '회색 칸(i=0 또는 w=0)은 모두 0으로 초기화되어 있습니다. 항목이 없거나 가용 용량이 0이면 얻을 수 있는 가치는 0이기 때문입니다.'
+            ),
+            el('p', { class: 'text-xs text-blue-700 font-semibold leading-relaxed' },
+              state.solution.steps.length
+                ? '상단의 「다음 단계 ▶」 또는 「자동 재생 ▷」 버튼을 눌러 dp[1][1]부터 계산 과정을 확인해 보세요.'
+                : '용량이 0이므로 추가 계산할 칸이 없습니다.'
+            )
+          );
+          return;
+        }
+
+        const fb = state.quiz.feedback ? [quizFeedbackView(state.quiz.feedback)] : [];
+        box.replaceChildren(...fb, ...stepExplanation(s, `단계 ${state.stepIndex}: dp[${s.i}][${s.w}] 계산`));
+      }
+
+      function stepExplanation(s, heading) {
+        const { item, i, w } = s;
+        const lines = [
+          el('h3', { class: 'text-sm font-bold text-slate-900 mb-2' }, heading),
+          el('div', { class: 'p-2.5 rounded-lg bg-white border border-slate-200 text-xs mb-2.5' },
+            el('div', {}, '고려 항목: ', el('strong', { class: 'text-slate-900' }, `i=${i} (${item.name})`), ` · 무게 ${item.weight}, 가치 ${item.value}`),
+            el('div', { class: 'mt-0.5' }, '현재 부분 용량: ', el('strong', { class: 'font-mono text-blue-700' }, `w = ${w}`))
+          ),
+          el('div', { class: 'space-y-1.5 text-xs' },
+            el('div', { class: 'p-2 rounded-lg bg-blue-50 border border-blue-200 text-blue-950' },
+              el('span', { class: 'font-bold' }, '① 제외하는 경우: '),
+              `dp[${i - 1}][${w}] = `,
+              el('strong', { class: 'font-mono' }, s.excludeValue)
+            ),
+            s.fits
+              ? el('div', { class: 'p-2 rounded-lg bg-emerald-50 border border-emerald-200 text-emerald-950' },
+                  el('span', { class: 'font-bold' }, '② 포함하는 경우: '),
+                  `가치(${item.value}) + dp[${i - 1}][${w - item.weight}](${s.includeValue - item.value}) = `,
+                  el('strong', { class: 'font-mono' }, s.includeValue)
+                )
+              : el('div', { class: 'p-2 rounded-lg bg-slate-100 border border-slate-200 text-slate-600' },
+                  el('span', { class: 'font-bold' }, '② 포함하는 경우: '),
+                  `적재 불가 (항목 무게 ${item.weight} > 현재 용량 ${w})`
+                )
+          ),
+        ];
+
+        let verdictText;
+        if (!s.fits) {
+          verdictText = `→ 용량 초과로 제외: dp[${i}][${w}] = ${s.result}`;
+        } else if (s.decision === 'include') {
+          verdictText = `→ max(${s.excludeValue}, ${s.includeValue}) = ${s.result} (포함 선택)`;
+        } else if (s.includeValue === s.excludeValue) {
+          verdictText = `→ 두 값이 ${s.result}(으)로 동일하므로 규칙에 따라 제외 선택`;
+        } else {
+          verdictText = `→ max(${s.excludeValue}, ${s.includeValue}) = ${s.result} (제외 선택)`;
+        }
+
+        lines.push(
+          el('div', {
+            class: `mt-3 p-2.5 rounded-lg text-xs font-bold ${
+              s.decision === 'include'
+                ? 'bg-emerald-600 text-white'
+                : 'bg-blue-600 text-white'
+            }`,
+          }, verdictText)
+        );
+        return lines;
+      }
+
+      function quizQuestionView(q) {
+        const { item, i, w } = q;
+        const choices = V.quizChoices(state.solution.table, q);
+        return [
+          el('h3', { class: 'text-sm font-bold text-violet-900 mb-1.5' }, `🧠 예측 퀴즈: dp[${i}][${w}]의 값은?`),
+          el('p', { class: 'text-xs text-slate-700 mb-2' },
+            `항목 `, el('strong', {}, item.name), ` (무게 ${item.weight}, 가치 ${item.value}) · 현재 용량 w=${w}`
+          ),
+          el('p', { class: 'text-[11px] text-slate-500 mb-3' },
+            '파란색 칸(제외)과 초록색 칸(포함)을 비교해 알맞은 값을 고르세요.'
+          ),
+          el('div', { class: 'flex flex-wrap gap-2 mb-3' },
+            choices.map((c) =>
+              el('button', {
+                type: 'button',
+                class: 'px-3.5 py-2 rounded-xl font-mono text-sm font-extrabold bg-white hover:bg-violet-600 hover:text-white text-violet-900 border-2 border-violet-300 transition cursor-pointer',
+                onclick: () => answerQuiz(c),
+              }, String(c.value))
+            )
+          ),
+          el('button', {
+            type: 'button',
+            class: 'text-xs text-slate-500 hover:text-slate-800 underline cursor-pointer',
+            onclick: () => answerQuiz(null),
+          }, '정답 바로 확인하기'),
+        ];
+      }
+
+      function quizFeedbackView({ choice, step: s }) {
+        if (choice.kind === 'correct') {
+          return el('div', { class: 'mb-2.5 p-2.5 rounded-lg bg-emerald-100 border border-emerald-300 text-emerald-900 text-xs font-bold' },
+            `⭕ 정답입니다! dp[${s.i}][${s.w}] = ${s.result}`
+          );
+        }
+        return el('div', { class: 'mb-2.5 p-2.5 rounded-lg bg-red-100 border border-red-300 text-red-900 text-xs font-semibold' },
+          `❌ 오답 (${choice.value}): ${choice.note} (정답: ${s.result})`
+        );
+      }
+
+      function traceExplanation(k) {
+        const { trace } = state.solution;
+        if (k >= trace.length) {
+          const sel = state.solution.selection;
+          return [
+            el('h3', { class: 'text-sm font-bold text-orange-900 mb-2' }, '🎉 역추적 복원 완료'),
+            el('p', { class: 'text-xs text-slate-700 mb-2' },
+              `최종 선택 조합: `, el('strong', {}, listNames(sel.items))
+            ),
+            el('div', { class: 'p-2.5 rounded-lg bg-orange-600 text-white text-xs font-bold' },
+              `총무게 ${sel.totalWeight} · 최대 총가치 ${sel.totalValue} = dp[n][W] ✔`
+            ),
+          ];
+        }
+        const t = trace[k];
+        return [
+          el('h3', { class: 'text-sm font-bold text-orange-900 mb-2' }, `역추적 단계 ${k + 1}/${trace.length} (i=${t.i}, w=${t.w})`),
+          el('p', { class: 'text-xs text-slate-700 mb-2' },
+            `dp[${t.i}][${t.w}] = `, el('strong', { class: 'font-mono' }, t.current),
+            ` vs 바로 위 칸 dp[${t.i - 1}][${t.w}] = `, el('strong', { class: 'font-mono' }, t.above)
+          ),
+          t.taken
+            ? el('div', { class: 'p-2.5 rounded-lg bg-orange-100 border border-orange-300 text-orange-950 text-xs font-bold' },
+                `값이 다르므로 '${t.item.name}' 포함! 잔여 용량 ${t.w} - ${t.item.weight} = ${t.nextW}(으)로 이동합니다.`
+              )
+            : el('div', { class: 'p-2.5 rounded-lg bg-slate-200 text-slate-800 text-xs font-semibold' },
+                `값이 같으므로 '${t.item.name}' 제외! 용량 ${t.w}을(를) 유지한 채 위로 이동합니다.`
+              ),
+        ];
+      }
+
+      function setTraceIdx(k) {
+        if (!isDone()) return;
+        const max = state.solution.trace.length;
+        state.inspect = null;
+        state.traceIdx = k === null ? null : Math.max(0, Math.min(max, k));
+        renderDpTable();
+        renderStepExplain();
+        renderResult();
+      }
+
+      // Rendering: Step 4 Traceback Result
+      function renderResult() {
+        const box = $('result');
+        if (!state.solution) {
+          box.replaceChildren(el('div', { class: 'p-4 rounded-xl bg-slate-50 border border-dashed border-slate-300 text-xs text-slate-500' }, '입력 오류를 해결하면 최적 조합 복원 결과가 표시됩니다.'));
+          return;
+        }
+        if (!isDone()) {
+          box.replaceChildren(
+            el('div', { class: 'p-4 rounded-xl bg-slate-50 border border-dashed border-slate-300 text-xs text-slate-600 leading-relaxed' },
+              '③번 영역에서 DP 표를 끝까지 계산(「끝까지 실행 ⏭」)하면 dp[n][W]에서 역추적하여 복원한 최종 선택 조합과 선택 이유가 표시됩니다.'
+            )
+          );
+          return;
+        }
+
+        const { selection, trace, optimalValue } = state.solution;
+        const { capacity, items } = state.problem;
+        const tIdx = state.traceIdx;
+
+        box.replaceChildren(
+          el('div', { class: 'grid grid-cols-3 gap-2.5 mb-4' },
+            el('div', { class: 'p-3 rounded-xl bg-amber-50 hover:bg-amber-100/90 hover:border-amber-300 transition-colors duration-200 border border-amber-200' },
+              el('div', { class: 'text-[11px] font-semibold text-amber-800' }, '최대 총가치'),
+              el('div', { class: 'font-mono text-xl sm:text-2xl font-extrabold text-amber-900 mt-0.5' }, optimalValue)
+            ),
+            el('div', { class: 'p-3 rounded-xl bg-slate-50 hover:bg-blue-50/80 hover:border-blue-300 transition-colors duration-200 border border-slate-200' },
+              el('div', { class: 'text-[11px] font-semibold text-slate-500' }, '총 소요량/무게'),
+              el('div', { class: 'font-mono text-lg sm:text-xl font-extrabold text-slate-900 mt-0.5' }, `${selection.totalWeight} / ${capacity}`)
+            ),
+            el('div', { class: 'p-3 rounded-xl bg-emerald-50 hover:bg-emerald-100/90 hover:border-emerald-300 transition-colors duration-200 border border-emerald-200' },
+              el('div', { class: 'text-[11px] font-semibold text-emerald-800' }, '무결성 검증'),
+              el('div', { class: 'text-xs sm:text-sm font-extrabold text-emerald-900 mt-1.5' },
+                selection.totalValue === optimalValue && selection.feasible ? '✔ 일치·유효' : '✖ 오류'
+              )
+            )
+          ),
+
+          el('div', { class: 'p-3.5 rounded-xl bg-orange-50/70 border border-orange-200 mb-4' },
+            el('div', { class: 'text-xs font-bold text-orange-900 mb-1.5' }, '🏆 최종 선택된 최적 조합'),
+            el('div', { class: 'flex flex-wrap gap-1.5' },
+              selection.items.length
+                ? selection.items.map((it) =>
+                    el('span', { class: 'inline-flex items-center gap-1.5 px-2.5 py-1 rounded-lg bg-white border border-orange-300 text-xs font-bold text-slate-900 shadow-2xs' },
+                      it.name,
+                      el('span', { class: 'font-mono text-[11px] font-normal text-slate-500' }, `(w=${it.weight}, v=${it.value})`)
+                    )
+                  )
+                : el('span', { class: 'text-xs text-slate-600' }, '선택 없음 (용량 내에 담을 수 있는 항목이 없습니다)')
+            )
+          ),
+
+          el('div', { class: 'flex flex-wrap items-center justify-between gap-2 mb-2' },
+            el('span', { class: 'text-xs font-bold text-slate-800' }, `역추적 경로 (dp[${items.length}][${capacity}] → dp[0][w'])`),
+            el('div', { class: 'flex items-center gap-1' },
+              tIdx === null
+                ? el('button', {
+                    type: 'button',
+                    class: 'px-2.5 py-1 rounded-lg text-xs font-semibold bg-orange-600 hover:bg-orange-700 text-white cursor-pointer',
+                    onclick: () => setTraceIdx(0),
+                  }, '역추적 단계별 재생 ▶')
+                : [
+                    el('button', { type: 'button', class: 'px-2 py-1 rounded bg-slate-100 text-xs font-semibold disabled:opacity-40 cursor-pointer', disabled: tIdx === 0, onclick: () => setTraceIdx(tIdx - 1) }, '◀'),
+                    el('button', { type: 'button', class: 'px-2 py-1 rounded bg-orange-600 text-white text-xs font-semibold disabled:opacity-40 cursor-pointer', disabled: tIdx >= trace.length, onclick: () => setTraceIdx(tIdx + 1) }, '다음 ▶'),
+                    el('button', { type: 'button', class: 'px-2 py-1 rounded bg-slate-100 text-xs font-semibold cursor-pointer', onclick: () => setTraceIdx(null) }, '종료'),
+                  ]
+            )
+          ),
+
+          el('ol', { class: 'space-y-1.5 text-xs text-slate-700' },
+            trace.map((t, k) =>
+              el('li', {
+                class: `p-2 rounded-lg border ${
+                  tIdx === k
+                    ? 'bg-orange-50 border-orange-400 font-semibold'
+                    : tIdx !== null && k > tIdx
+                    ? 'opacity-40 border-slate-100'
+                    : 'bg-slate-50/70 border-slate-200/70'
+                }`,
+              },
+                el('span', { class: 'font-mono font-bold text-slate-900' }, `[i=${t.i}, w=${t.w}] `),
+                t.taken
+                  ? el('span', { class: 'text-orange-700 font-semibold' },
+                      `dp[${t.i}][${t.w}](${t.current}) ≠ dp[${t.i - 1}][${t.w}](${t.above}) → '${t.item.name}' 포함 (잔여 w=${t.nextW})`
+                    )
+                  : el('span', { class: 'text-slate-600' },
+                      `dp[${t.i}][${t.w}](${t.current}) = dp[${t.i - 1}][${t.w}](${t.above}) → '${t.item.name}' 제외`
+                    )
+              )
+            )
+          )
+        );
+      }
+
+      // Rendering: Step 5 Comparison
+      function renderCompare() {
+        const barsBox = $('compare-bars');
+        const tableBox = $('compare');
+        const whyBox = $('greedy-why');
+        const logBox = $('greedy-log');
+        const bruteBox = $('brute');
+
+        $('btn-toggle-answer').disabled = !state.solution;
+        $('btn-toggle-answer').textContent = isRevealed() ? 'DP 정답 가리기' : 'DP 정답 공개';
+
+        if (!state.problem) {
+          barsBox.replaceChildren();
+          tableBox.replaceChildren();
+          whyBox.replaceChildren();
+          logBox.replaceChildren();
+          bruteBox.replaceChildren();
+          return;
+        }
+
+        const revealed = isRevealed();
+        const opt = state.solution.optimalValue;
+        const user = userSelection();
+        const greedy = state.greedy.selection;
+        const dpSel = state.solution.selection;
+        const cap = state.problem.capacity;
+
+        const maxScale = Math.max(opt, greedy.totalValue, user.feasible ? user.totalValue : 0, 1);
+
+        const makeBarRow = (label, sel, colorCls, glowKey, hiddenAnswer = false) => {
+          if (hiddenAnswer) {
+            return el('div', { class: `compare-bar-row glow-wrap-${glowKey} space-y-1 cursor-pointer` },
+              el('div', { class: 'flex justify-between text-xs font-semibold text-slate-500' },
+                el('span', {}, label),
+                el('span', {}, '정답 숨김 상태 (DP 실행 또는 「DP 정답 공개」 클릭)')
+              ),
+              el('div', { class: 'compare-bar-track h-3 rounded-full bg-slate-200 overflow-hidden' })
+            );
+          }
+          const pct = !sel.feasible ? 0 : Math.min(100, Math.round((sel.totalValue / maxScale) * 100));
+          const statusTxt = sel === user && sel.indices.length === 0
+            ? '아직 선택하지 않음'
+            : !sel.feasible
+            ? `용량 초과 (${sel.totalWeight}/${cap}) — 무효`
+            : revealed && sel.totalValue === opt
+            ? `${sel.totalValue} (최적해 ✔)`
+            : revealed
+            ? `${sel.totalValue} (최적보다 ${opt - sel.totalValue} 낮음)`
+            : `${sel.totalValue}`;
+
+          return el('div', { class: `compare-bar-row glow-wrap-${glowKey} space-y-1 cursor-pointer` },
+            el('div', { class: 'flex flex-wrap justify-between gap-1 text-xs' },
+              el('span', { class: 'font-bold text-slate-800' }, label, el('span', { class: 'font-normal text-slate-500 ml-1.5' }, `{${listNames(sel.items)}}`)),
+              el('span', { class: `font-mono font-bold ${!sel.feasible ? 'text-red-600' : revealed && sel.totalValue === opt ? 'text-emerald-700' : 'text-slate-700'}` }, statusTxt)
+            ),
+            el('div', { class: 'compare-bar-track h-3.5 rounded-full bg-slate-200 p-0.5' },
+              el('div', { class: `compare-bar-fill glow-${glowKey} h-full rounded-full ${colorCls}`, style: `width:${pct}%` })
+            )
+          );
+        };
+
+        barsBox.replaceChildren(
+          makeBarRow('① 내 직접 선택', user, 'bg-indigo-600', 'indigo'),
+          makeBarRow('② 비율 기준 탐욕법', greedy, 'bg-amber-500', 'amber'),
+          makeBarRow('③ 동적 계획법 (DP)', dpSel, 'bg-emerald-600', 'emerald', !revealed)
+        );
+
+        const badgeFor = (sel) => {
+          if (!sel.feasible) return el('span', { class: 'px-2 py-0.5 rounded-full text-[11px] font-bold bg-red-100 text-red-700' }, '용량 초과');
+          if (sel === user && sel.indices.length === 0) return el('span', { class: 'px-2 py-0.5 rounded-full text-[11px] font-bold bg-slate-100 text-slate-500' }, '미선택');
+          if (!revealed) return el('span', { class: 'px-2 py-0.5 rounded-full text-[11px] font-bold bg-slate-100 text-slate-700' }, '유효');
+          if (sel.totalValue === opt) return el('span', { class: 'px-2 py-0.5 rounded-full text-[11px] font-bold bg-emerald-100 text-emerald-800' }, '최적 ✔');
+          return el('span', { class: 'px-2 py-0.5 rounded-full text-[11px] font-bold bg-amber-100 text-amber-800' }, `-${opt - sel.totalValue} 차이`);
+        };
+
+        tableBox.replaceChildren(
+          el('table', { class: 'w-full text-xs sm:text-sm border-collapse border border-slate-200 rounded-xl overflow-hidden' },
+            el('thead', {},
+              el('tr', { class: 'bg-slate-50 text-slate-600 border-b border-slate-200' },
+                ['알고리즘 / 방법', '선택 조합', '총무게', '총가치', '판정'].map((h) => el('th', { class: 'py-2 px-3 text-left font-bold' }, h))
+              )
+            ),
+            el('tbody', { class: 'divide-y divide-slate-100' },
+              el('tr', {},
+                el('td', { class: 'py-2.5 px-3 font-bold text-indigo-900' }, '내 직접 선택'),
+                el('td', { class: 'py-2.5 px-3' }, listNames(user.items)),
+                el('td', { class: 'py-2.5 px-3 font-mono' }, `${user.totalWeight}/${cap}`),
+                el('td', { class: 'py-2.5 px-3 font-mono font-bold' }, user.totalValue),
+                el('td', { class: 'py-2.5 px-3' }, badgeFor(user))
+              ),
+              el('tr', {},
+                el('td', { class: 'py-2.5 px-3 font-bold text-amber-900' }, '비율 기준 탐욕법'),
+                el('td', { class: 'py-2.5 px-3' }, listNames(greedy.items)),
+                el('td', { class: 'py-2.5 px-3 font-mono' }, `${greedy.totalWeight}/${cap}`),
+                el('td', { class: 'py-2.5 px-3 font-mono font-bold' }, greedy.totalValue),
+                el('td', { class: 'py-2.5 px-3' }, badgeFor(greedy))
+              ),
+              revealed
+                ? el('tr', { class: 'bg-emerald-50/60' },
+                    el('td', { class: 'py-2.5 px-3 font-bold text-emerald-900' }, '🏆 동적 계획법(DP)'),
+                    el('td', { class: 'py-2.5 px-3 font-semibold' }, listNames(dpSel.items)),
+                    el('td', { class: 'py-2.5 px-3 font-mono' }, `${dpSel.totalWeight}/${cap}`),
+                    el('td', { class: 'py-2.5 px-3 font-mono font-extrabold text-emerald-800' }, dpSel.totalValue),
+                    el('td', { class: 'py-2.5 px-3' }, badgeFor(dpSel))
+                  )
+                : el('tr', {},
+                    el('td', { class: 'py-2.5 px-3 font-bold text-slate-500' }, '동적 계획법(DP)'),
+                    el('td', { colspan: 4, class: 'py-2.5 px-3 text-xs text-slate-400' }, '정답이 가려져 있습니다.')
+                  )
+            )
+          )
+        );
+
+        if (!revealed) {
+          whyBox.replaceChildren(
+            el('div', { class: 'p-3.5 rounded-xl bg-blue-50 border border-blue-200 text-xs text-blue-900' },
+              '💡 먼저 직접 항목을 골라 탐욕법 결과와 비교해 본 뒤, 「DP 정답 공개」 또는 ③번 실행 버튼을 눌러 최적해와 비교해 보세요.'
+            )
+          );
+        } else {
+          whyBox.replaceChildren(...buildComparisonExplanation(state.greedy, dpSel, user, cap));
+        }
+
+        logBox.replaceChildren(
+          el('details', { class: 'rounded-xl border border-slate-200 p-3 bg-slate-50/50' },
+            el('summary', { class: 'cursor-pointer text-xs font-bold text-slate-800' }, '비율 기준 탐욕법의 단계별 의사결정 과정 보기 (가치/무게 내림차순)'),
+            el('div', { class: 'mt-2.5 overflow-x-auto' },
+              el('table', { class: 'w-full text-xs border-collapse border border-slate-200 bg-white' },
+                el('thead', {},
+                  el('tr', { class: 'bg-slate-100 text-slate-600' },
+                    ['순위', '항목', '무게', '가치', '가치/무게', '잔여 용량 변화', '결정'].map((h) => el('th', { class: 'p-2 border border-slate-200 text-left' }, h))
+                  )
+                ),
+                el('tbody', {},
+                  state.greedy.log.map((e, k) =>
+                    el('tr', { class: e.taken ? 'bg-amber-50/70 font-semibold' : 'text-slate-400' },
+                      el('td', { class: 'p-2 border border-slate-200 font-mono' }, k + 1),
+                      el('td', { class: 'p-2 border border-slate-200' }, e.item.name),
+                      el('td', { class: 'p-2 border border-slate-200 font-mono' }, e.item.weight),
+                      el('td', { class: 'p-2 border border-slate-200 font-mono' }, e.item.value),
+                      el('td', { class: 'p-2 border border-slate-200 font-mono' }, fmtRatio(e.ratio)),
+                      el('td', { class: 'p-2 border border-slate-200 font-mono' }, `${e.remainingBefore} → ${e.remainingAfter}`),
+                      el('td', { class: 'p-2 border border-slate-200' }, e.taken ? '✔ 선택' : `✖ 제외 (${e.item.weight} > ${e.remainingBefore})`)
+                    )
+                  )
+                )
+              )
+            )
+          )
+        );
+
+        if (!revealed) {
+          bruteBox.replaceChildren();
+          return;
+        }
+        const bf = K.solveBruteForce(state.problem);
+        const topCombinations = bf.all.filter((s) => s.feasible).sort((a, b) => b.totalValue - a.totalValue).slice(0, 12);
+        bruteBox.replaceChildren(
+          el('details', { class: 'rounded-xl border border-slate-200 p-3 bg-slate-50/50' },
+            el('summary', { class: 'cursor-pointer text-xs font-bold text-slate-800' },
+              `완전탐색(2^${state.problem.items.length} = ${bf.total}가지 전수 나열) 검증 결과: 최댓값 ${bf.bestValue} (DP와 ${bf.bestValue === opt ? '일치 ✔' : '불일치 ✖'})`
+            ),
+            el('div', { class: 'mt-2.5 space-y-2' },
+              bf.bestSelections.length > 1
+                ? el('p', { class: 'text-xs text-emerald-800 font-semibold' },
+                    `※ 동일한 최대 가치(${opt})를 달성하는 최적 조합이 ${bf.bestSelections.length}개 존재합니다: ${bf.bestSelections.map((s) => `{${listNames(s.items)}}`).join(', ')}`
+                  )
+                : null,
+              el('table', { class: 'w-full text-xs border-collapse border border-slate-200 bg-white' },
+                el('thead', {},
+                  el('tr', { class: 'bg-slate-100' },
+                    ['가능한 조합', '총무게', '총가치', '비고'].map((h) => el('th', { class: 'p-2 border border-slate-200 text-left' }, h))
+                  )
+                ),
+                el('tbody', {},
+                  topCombinations.map((s) =>
+                    el('tr', { class: s.totalValue === bf.bestValue ? 'bg-emerald-50 font-bold text-emerald-900' : '' },
+                      el('td', { class: 'p-2 border border-slate-200' }, `{${listNames(s.items)}}`),
+                      el('td', { class: 'p-2 border border-slate-200 font-mono' }, `${s.totalWeight}/${cap}`),
+                      el('td', { class: 'p-2 border border-slate-200 font-mono' }, s.totalValue),
+                      el('td', { class: 'p-2 border border-slate-200' }, s.totalValue === bf.bestValue ? '🏆 최적해' : '-')
+                    )
+                  )
+                )
+              )
+            )
+          )
+        );
+      }
+
+      function buildComparisonExplanation(g, dpSel, user, cap) {
+        const gs = g.selection;
+        const blocks = [];
+
+        if (gs.totalValue < dpSel.totalValue) {
+          const first = g.log.find((e) => e.taken);
+          blocks.push(
+            el('div', { class: 'p-3.5 rounded-xl bg-amber-50 border-l-4 border-amber-500 text-xs text-slate-800 space-y-1.5 leading-relaxed' },
+              el('div', { class: 'font-bold text-amber-950 text-sm' },
+                `🔍 왜 탐욕법(${gs.totalValue})이 DP(${dpSel.totalValue})보다 ${dpSel.totalValue - gs.totalValue} 낮을까요?`
+              ),
+              el('p', {},
+                '비율 기준 탐욕법은 단위 효율이 가장 높은 ',
+                el('strong', {}, first ? `${first.item.name}(비율 ${fmtRatio(first.ratio)})` : '항목'),
+                `부터 먼저 선택하여 {${listNames(gs.items)}}을(를) 담았고, 그 결과 용량 ${gs.totalWeight}/${cap}를 사용해 남은 용량 ${cap - gs.totalWeight}이(가) 유휴 공간으로 남았습니다.`
+              ),
+              el('p', {},
+                `반면 동적 계획법(DP)은 항목을 쪼갤 수 없는 0/1 조건을 고려해 {${listNames(dpSel.items)}}을(를) 조합함으로써 용량 ${dpSel.totalWeight}/${cap}를 효율적으로 채우고 최대 가치 `,
+                el('strong', { class: 'text-emerald-800' }, dpSel.totalValue),
+                '을(를) 달성했습니다.'
+              )
+            )
+          );
+        } else {
+          blocks.push(
+            el('div', { class: 'p-3.5 rounded-xl bg-blue-50 border-l-4 border-blue-500 text-xs text-slate-800 leading-relaxed' },
+              el('strong', { class: 'text-blue-950' }, 'ℹ️ 이번 입력에서는 탐욕법과 DP의 총가치가 같습니다. '),
+              '하지만 이는 우연일 뿐 탐욕법은 항상 최적을 보장하지 않습니다. 「기본 예제 (A·B·C)」에서는 탐욕법이 30, DP가 48로 차이가 발생합니다.'
+            )
+          );
+        }
+
+        if (user.indices.length > 0) {
+          if (!user.feasible) {
+            blocks.push(
+              el('div', { class: 'mt-2 p-2.5 rounded-lg bg-red-50 border border-red-200 text-xs text-red-800 font-semibold' },
+                `⚠️ 내 직접 선택은 용량을 ${user.totalWeight - cap}만큼 초과하여 실행 불가능한 조합입니다.`
+              )
+            );
+          } else if (user.totalValue === dpSel.totalValue) {
+            blocks.push(
+              el('div', { class: 'mt-2 p-2.5 rounded-lg bg-emerald-50 border border-emerald-200 text-xs text-emerald-800 font-semibold' },
+                '🎉 축하합니다! 직접 선택한 조합이 동적 계획법(DP)의 최적 총가치와 일치합니다.'
+              )
+            );
+          }
+        }
+        return blocks;
+      }
+
+      // Rendering: Step 6 Verification Lab
+      function renderLabLive() {
+        const list = $('lab-live');
+        const cx = $('lab-complexity');
+        if (!state.problem) {
+          list.replaceChildren(el('li', { class: 'text-slate-400' }, '입력 오류를 해결하면 실시간 검증 항목이 표시됩니다.'));
+          cx.replaceChildren();
+          return;
+        }
+        const r = V.checkProblem(K, state.problem);
+        list.replaceChildren(
+          ...r.checks.map((c) =>
+            el('li', { class: 'flex items-start justify-between gap-2 py-1 border-b border-slate-100 last:border-none' },
+              el('span', { class: c.ok ? 'text-emerald-800 font-medium' : 'text-red-700 font-bold' }, `${c.ok ? '✔' : '✖'} ${c.label}`),
+              el('span', { class: 'font-mono text-[11px] text-slate-500 shrink-0' }, c.detail)
+            )
+          )
+        );
+        const n = state.problem.items.length;
+        const W = state.problem.capacity;
+        cx.replaceChildren(
+          el('div', { class: 'font-bold text-slate-800 mb-1' }, '📊 현재 입력의 연산량 비교'),
+          el('div', { class: 'font-mono text-xs text-blue-800' },
+            `DP 표 크기: ${n} × ${W} = ${n * W}칸  vs  완전탐색: 2^${n} = ${(2 ** n).toLocaleString()}가지 조합`
+          )
+        );
+      }
+
+      function runLabRequired() {
+        const results = V.runRequiredTests(K);
+        const allPass = results.every((r) => r.pass);
+        const fmt = (names) => (names.length ? names.join('·') : '선택 없음');
+
+        $('lab-required-out').replaceChildren(
+          el('div', { class: 'mb-2 text-xs font-bold text-emerald-800' },
+            allPass ? '✅ 필수 테스트 4종 모두 예상 결과와 100% 일치합니다 (4/4 통과)' : '⚠️ 일부 테스트 확인 필요'
+          ),
+          el('table', { class: 'w-full text-xs border-collapse border border-slate-200 bg-white' },
+            el('thead', {},
+              el('tr', { class: 'bg-slate-100 text-slate-700' },
+                ['테스트', '입력 조건', 'DP 예상 결과', '실제 DP 결과', '탐욕법 비교', '판정', '체험'].map((h) =>
+                  el('th', { class: 'p-2 border border-slate-200 text-left' }, h)
+                )
+              )
+            ),
+            el('tbody', {},
+              results.map((r) =>
+                el('tr', {},
+                  el('td', { class: 'p-2 border border-slate-200 font-bold' }, `${r.test.id}. ${r.test.name}`),
+                  el('td', { class: 'p-2 border border-slate-200' }, `기본 예제, 용량 ${r.test.capacity}`),
+                  el('td', { class: 'p-2 border border-slate-200 font-mono' }, `${fmt(r.test.expectNames)} (w=${r.test.expectWeight}, v=${r.test.expectValue})`),
+                  el('td', { class: 'p-2 border border-slate-200 font-mono font-semibold text-blue-900' }, `${fmt(r.actualNames)} (w=${r.actualWeight}, v=${r.actualValue})`),
+                  el('td', { class: 'p-2 border border-slate-200 font-mono text-slate-600' }, `${fmt(r.greedyNames)} (v=${r.greedyValue})`),
+                  el('td', { class: 'p-2 border border-slate-200' },
+                    el('span', { class: `px-2 py-0.5 rounded-full font-bold ${r.pass ? 'bg-emerald-100 text-emerald-800' : 'bg-red-100 text-red-700'}` }, r.pass ? '통과 ✔' : '실패 ✖')
+                  ),
+                  el('td', { class: 'p-2 border border-slate-200' },
+                    el('button', {
+                      type: 'button',
+                      class: 'px-2.5 py-1 rounded bg-blue-50 hover:bg-blue-100 text-blue-700 font-semibold cursor-pointer',
+                      onclick: () => {
+                        loadRequiredTestIntoSim(r.test.capacity);
+                        $('sec-dp-heading').scrollIntoView({ behavior: 'smooth' });
+                      },
+                    }, '적용')
+                  )
+                )
+              )
+            )
+          )
+        );
+      }
+
+      function runLabInvalid() {
+        const results = V.runInvalidInputTests(K);
+        const passCount = results.filter((r) => r.pass).length;
+        $('lab-invalid-out').replaceChildren(
+          el('div', { class: 'mb-2 text-xs font-bold text-emerald-800' },
+            `✅ 오류 입력 ${passCount} / ${results.length}종 정상 차단 및 안내 메시지 출력 확인`
+          ),
+          el('table', { class: 'w-full text-xs border-collapse border border-slate-200 bg-white' },
+            el('thead', {},
+              el('tr', { class: 'bg-slate-100 text-slate-700' },
+                ['테스트 케이스', '입력값', '출력된 오류 안내', '판정'].map((h) => el('th', { class: 'p-2 border border-slate-200 text-left' }, h))
+              )
+            ),
+            el('tbody', {},
+              results.map((r) =>
+                el('tr', {},
+                  el('td', { class: 'p-2 border border-slate-200 font-semibold' }, r.label),
+                  el('td', { class: 'p-2 border border-slate-200 font-mono text-slate-600' }, r.input),
+                  el('td', { class: 'p-2 border border-slate-200 text-red-700' }, r.message),
+                  el('td', { class: 'p-2 border border-slate-200' },
+                    el('span', { class: `px-2 py-0.5 rounded-full font-bold ${r.pass ? 'bg-emerald-100 text-emerald-800' : 'bg-red-100 text-red-700'}` }, r.pass ? '차단 ✔' : '실패 ✖')
+                  )
+                )
+              )
+            )
+          )
+        );
+      }
+
+      function runLabRandom() {
+        const started = performance.now();
+        const r = V.runRandomCrossCheck(K, 1000, Date.now() % 100000);
+        const ms = Math.round(performance.now() - started);
+        const ce = r.smallestCounterexample;
+
+        $('lab-random-out').replaceChildren(
+          el('div', { class: 'mt-2 space-y-2' },
+            r.fail === 0
+              ? el('div', { class: 'p-2.5 rounded-lg bg-emerald-50 border border-emerald-200 text-emerald-900 font-bold text-xs' },
+                  `✅ 무작위 ${r.count.toLocaleString()}건 교차 검증 완료: ${r.pass.toLocaleString()}건 모두 일치 (${ms}ms 소요)`)
+              : el('div', { class: 'p-2.5 rounded-lg bg-red-50 border border-red-200 text-red-700 font-bold text-xs' },
+                  `❌ 무작위 ${r.count.toLocaleString()}건 중 ${r.fail.toLocaleString()}건 불일치 (${ms}ms 소요)`),
+            el('p', { class: 'text-xs text-slate-700' },
+              '• 탐욕법이 최적해를 놓친 반례 발견: ',
+              el('strong', { class: 'text-amber-800' }, `${r.greedyMiss}건 (${((r.greedyMiss / r.count) * 100).toFixed(1)}%)`),
+              `, 최대 가치 격차: ${r.worstGap}`
+            ),
+            ce
+              ? el('button', {
+                  type: 'button',
+                  class: 'px-3 py-1.5 rounded-lg text-xs font-semibold bg-amber-100 hover:bg-amber-200 text-amber-900 border border-amber-300 cursor-pointer transition',
+                  onclick: () => {
+                    state.rawCapacity = String(ce.capacity);
+                    state.rawItems = ce.items.map((it) => ({
+                      id: nextId++,
+                      name: it.name,
+                      weight: String(it.weight),
+                      value: String(it.value),
+                    }));
+                    state.picks.clear();
+                    renderInputs();
+                    onInputChanged({ notify: false });
+                    runToEnd();
+                    showToast(`탐욕법 반례(항목 ${ce.items.length}개, 용량 ${ce.capacity})를 불러왔습니다.`);
+                    $('sec-compare-heading').scrollIntoView({ behavior: 'smooth' });
+                  },
+                }, `발견된 탐욕법 반례 시뮬레이터에 불러오기 (항목 ${ce.items.length}개, W=${ce.capacity})`)
+              : null
+          )
+        );
+      }
+
+      // Copy Markdown Verification Summary for PDF Report (using document.execCommand('copy'))
+      function copyVerificationReport() {
+        const reqResults = V.runRequiredTests(K);
+        const invResults = V.runInvalidInputTests(K);
+        const cross = V.runRandomCrossCheck(K, 1000, 20261213);
+        const fmt = (arr) => (arr.length ? arr.join('·') : '선택 없음');
+        const lines = [
+          '[Industry Algorithm Lab 2 — 0/1 냅색 시뮬레이터 검증 요약]',
+          '팀명: 주원goat | 팀장: 강주원 | 팀원: 여종화, 홍지후, 김다경, 김현수',
+          `1. 선정 시나리오: ${curScenario().tabLabel} (${curScenario().resourceLabel} W, ${curScenario().itemLabel}, ${curScenario().valueLabel})`,
+          '2. 필수 테스트 4종 검증 결과 (기본 예제 A·B·C 기준):',
+          ...reqResults.map(
+            (r) =>
+              `   - ${r.test.id} (${r.test.name}, W=${r.test.capacity}): 예상 [${fmt(r.test.expectNames)}, w=${r.test.expectWeight}, v=${r.test.expectValue}] / 실제 [${fmt(r.actualNames)}, w=${r.actualWeight}, v=${r.actualValue}] (탐욕법 v=${r.greedyValue}) -> ${r.pass ? '통과' : '실패'}`
+          ),
+          `3. 오류 및 경계 입력 예외 처리: ${invResults.filter((r) => r.pass).length}/${invResults.length}종 정상 차단`,
+          `4. 무작위 1,000건 교차 검증 (DP vs 완전탐색): ${cross.pass}/${cross.count}건 일치${cross.fail === 0 ? '' : ` (불일치 ${cross.fail}건)`} (탐욕법 반례 ${cross.greedyMiss}건 발견)`,
+          '5. 알고리즘 복잡도 및 한계: 시간·공간 복잡도 O(n·W)로 용량 W가 매우 크면 메모리/연산량이 증가하며, 실제 현장의 다차원 제약은 단순화함.',
+        ];
+        const text = lines.join('\n');
+        const ta = document.createElement('textarea');
+        ta.value = text;
+        ta.style.position = 'fixed';
+        ta.style.opacity = '0';
+        document.body.appendChild(ta);
+        ta.select();
+        try {
+          document.execCommand('copy');
+          showToast('📋 보고서용 검증 요약이 클립보드에 복사되었습니다.');
+        } catch (err) {
+          showToast('⚠️ 복사에 실패했습니다. 검증 실험실 결과를 확인해 주세요.');
+        }
+        ta.remove();
+      }
+
+      function bindEvents() {
+        $('capacity').addEventListener('input', (e) => {
+          state.rawCapacity = e.target.value;
+          refreshFieldStates();
+          onInputChanged();
+        });
+
+        $('btn-cap-dec').addEventListener('click', () => {
+          const cur = Number(state.rawCapacity);
+          const next = Number.isInteger(cur) ? Math.max(0, cur - 1) : 0;
+          state.rawCapacity = String(next);
+          $('capacity').value = state.rawCapacity;
+          refreshFieldStates();
+          onInputChanged();
+        });
+
+        $('btn-cap-inc').addEventListener('click', () => {
+          const cur = Number(state.rawCapacity);
+          const next = Number.isInteger(cur) ? Math.min(30, cur + 1) : 1;
+          state.rawCapacity = String(next);
+          $('capacity').value = state.rawCapacity;
+          refreshFieldStates();
+          onInputChanged();
+        });
+
+        $('add-item').addEventListener('click', addItem);
+
+        document.querySelectorAll('[data-preset]').forEach((btn) => {
+          btn.addEventListener('click', () => loadPreset(btn.dataset.preset));
+        });
+
+        document.querySelectorAll('[data-test-cap]').forEach((btn) => {
+          btn.addEventListener('click', () => loadRequiredTestIntoSim(Number(btn.dataset.testCap)));
+        });
+
+        $('btn-clear-picks').addEventListener('click', () => {
+          state.picks.clear();
+          renderPicker();
+          renderCompare();
+        });
+
+        $('btn-step').addEventListener('click', nextStep);
+        $('btn-prev').addEventListener('click', () => step(-1));
+        $('btn-run').addEventListener('click', runToEnd);
+        $('btn-reset').addEventListener('click', resetRun);
+        $('btn-auto').addEventListener('click', toggleAuto);
+        $('btn-toggle-answer').addEventListener('click', toggleAnswer);
+
+        $('dp-table').addEventListener('click', onDpCellActivate);
+        $('dp-table').addEventListener('keydown', (e) => {
+          if (e.key === 'Enter') onDpCellActivate(e);
+        });
+
+        $('quiz-mode').addEventListener('change', (e) => {
+          stopAuto();
+          state.quiz = { on: e.target.checked, asked: 0, correct: 0, question: null, feedback: null };
+          renderRun();
+        });
+
+        $('lab-required').addEventListener('click', runLabRequired);
+        $('lab-invalid').addEventListener('click', runLabInvalid);
+        $('lab-random').addEventListener('click', runLabRandom);
+        $('lab-run-all').addEventListener('click', () => {
+          runLabRequired();
+          runLabInvalid();
+          runLabRandom();
+          showToast('🧪 전체 검증 항목을 일괄 실행했습니다.');
+        });
+
+        $('btn-copy-report').addEventListener('click', copyVerificationReport);
+
+        document.addEventListener('keydown', (e) => {
+          if (e.target.closest('input, select, textarea') || e.altKey || e.ctrlKey || e.metaKey) return;
+          if (e.key === 'ArrowRight' && !$('btn-step').disabled) {
+            e.preventDefault();
+            nextStep();
+          }
+          if (e.key === 'ArrowLeft' && !$('btn-prev').disabled) {
+            e.preventDefault();
+            step(-1);
+          }
+        });
+      }
+
+      function init() {
+        applyScenarioMeta();
+        bindEvents();
+        loadPreset('default');
+        runLabRequired();
+        runLabInvalid();
+      }
+
+      if (document.readyState === 'loading') {
+        document.addEventListener('DOMContentLoaded', init);
+      } else {
+        init();
+      }
+    })();
+  </script>
+</body>
+</html>
