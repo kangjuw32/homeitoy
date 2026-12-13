@@ -50,6 +50,26 @@ const IMG = path.join(__dirname, '..', 'docs', 'img');
     assert.match(await text('#answer'), /최대 총가치/);
   });
 
+  await check('정답 가리기: DP 완료 후·용량 0에서도 동작, 가린 상태에서 DP를 끝내면 자동 공개', async () => {
+    await page.click('#btn-run');
+    assert.equal(await page.isDisabled('#btn-toggle-answer'), false);
+    await page.click('#btn-toggle-answer');
+    assert.match(await text('#answer'), /정답을 가려 두었습니다/);
+    await page.click('#btn-toggle-answer');
+    assert.match(await text('#answer'), /최대 총가치/);
+    await page.fill('#capacity', '0');
+    assert.equal(await page.isDisabled('#btn-toggle-answer'), false);
+    await page.click('#btn-toggle-answer');
+    assert.match(await text('#answer'), /정답을 가려 두었습니다/);
+    await page.click('#btn-toggle-answer');
+    await page.fill('#capacity', '10');
+    await page.click('#btn-toggle-answer'); // 가림
+    await page.click('#btn-run'); // 끝까지 계산 → 자동 공개
+    assert.match(await text('#answer'), /최대 총가치/);
+    assert.equal(await page.innerText('#btn-toggle-answer'), '정답 가리기');
+    await page.click('#btn-reset');
+  });
+
   await check('한 단계 진행 시 현재 칸·참조 칸 강조와 설명 표시', async () => {
     for (let k = 0; k < 6; k++) await page.click('#btn-step'); // dp[1][6]
     assert.equal(await page.locator('#dp-table td.cur').getAttribute('title'), 'dp[1][6]');

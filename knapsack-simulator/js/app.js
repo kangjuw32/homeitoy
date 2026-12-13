@@ -74,14 +74,14 @@
     greedy: null, // K.solveGreedy 결과
     stepIndex: 0, // 완료된 계산 단계 수 (0 ~ steps.length)
     autoTimer: null,
-    showAnswer: true, // 최적의 답 패널 공개 여부 (DP를 끝까지 실행하면 항상 공개)
+    showAnswer: true, // 최적의 답 공개 여부 (DP 계산을 마치는 순간 자동 공개, 이후에도 다시 가릴 수 있음)
     // 애니메이션용 이전 화면 상태 (변화량만 움직이게 하기 위함)
     anim: { truckIds: new Set(), wasOver: false, userWasOptimal: false, bars: {}, opt: null },
   };
 
   const isDone = () => state.solution !== null && state.stepIndex >= state.solution.steps.length;
   /** 최적해를 화면에 공개해도 되는지 */
-  const isRevealed = () => state.solution !== null && (state.showAnswer || isDone());
+  const isRevealed = () => state.solution !== null && state.showAnswer;
 
   // ---------------------------------------------------------------------------
   // 상태 변경
@@ -152,6 +152,13 @@
     state.anim.userWasOptimal = optimal;
   }
 
+  /** DP 계산을 끝까지 마치면 가려 둔 정답을 공개한다(화물 카드의 🏆 표시 포함). */
+  function revealOnFinish() {
+    if (state.showAnswer) return;
+    state.showAnswer = true;
+    renderPicker();
+  }
+
   function toggleAnswer() {
     state.showAnswer = !state.showAnswer;
     renderPicker();
@@ -162,14 +169,19 @@
   function step(delta) {
     if (!state.solution) return;
     const total = state.solution.steps.length;
+    const wasDone = isDone();
     state.stepIndex = Math.min(total, Math.max(0, state.stepIndex + delta));
-    if (isDone()) stopAuto();
+    if (isDone()) {
+      stopAuto();
+      if (!wasDone) revealOnFinish();
+    }
     renderRun();
   }
   function runToEnd() {
     if (!state.solution) return;
     stopAuto();
     state.stepIndex = state.solution.steps.length;
+    revealOnFinish();
     renderRun();
   }
   function resetRun() {
@@ -506,7 +518,7 @@
   function renderAnswer() {
     const box = $('answer');
     const toggle = $('btn-toggle-answer');
-    toggle.disabled = !state.solution || isDone();
+    toggle.disabled = !state.solution;
     toggle.textContent = isRevealed() ? '정답 가리기' : '정답 보기';
     if (!state.solution) return box.replaceChildren(el('div', { class: 'placeholder' }, '입력 오류를 해결하면 최적의 답이 표시됩니다.'));
     if (!isRevealed()) {
