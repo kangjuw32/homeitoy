@@ -277,3 +277,54 @@ main > .card:nth-child(n+7) { animation-delay: .47s; }
   *, *::before, *::after { animation: none !important; transition: none !important; }
   .page-header::after { display: none; }
 }
+
+/* ===================== 학습·검증 기능 ===================== */
+kbd { font-family: inherit; font-size: 12px; border: 1px solid var(--line); border-bottom-width: 2px; border-radius: 4px; padding: 0 5px; background: #fff; }
+.industry { margin-top: 10px; }
+.industry-table { width: 100%; }
+.industry-table td { text-align: left; }
+
+/* 예측 모드 */
+.mode-row { display: flex; flex-wrap: wrap; align-items: center; gap: 12px; margin: 8px 0 4px; }
+.switch { display: inline-flex; align-items: center; gap: 6px; font-weight: 700; cursor: pointer; background: #f3f0ff; border: 1px solid #d9cffc; padding: 4px 12px; border-radius: 999px; }
+.switch input { accent-color: #7048e8; width: 16px; height: 16px; }
+.quiz-score { font-weight: 700; color: #5a33c9; background: #f3f0ff; padding: 3px 12px; border-radius: 999px; }
+.quiz-choices { display: flex; flex-wrap: wrap; gap: 8px; margin: 10px 0 6px; }
+.quiz-choice { font-size: 18px; font-weight: 800; min-width: 64px; padding: 8px 14px; border: 2px solid #d9cffc; }
+.quiz-choice:hover:not(:disabled) { border-color: #7048e8; color: #5a33c9; }
+.quiz-skip { font-size: 12.5px; color: var(--muted); }
+.quiz-feedback { padding: 8px 10px; border-radius: 6px; margin-bottom: 8px; font-weight: 700; animation: slide-in .35s ease; }
+.quiz-feedback.ok { background: var(--ok-soft); color: var(--ok); }
+.quiz-feedback.bad { background: var(--bad-soft); color: var(--bad); font-weight: 600; }
+.step-explain .hint { font-size: 12.5px; }
+
+/* DP 칸 클릭 */
+.dp-table td.clickable { cursor: pointer; }
+.dp-table td.clickable:hover { outline: 2px solid var(--brand); outline-offset: -2px; }
+.dp-table td.clickable:focus-visible { outline: 3px solid var(--brand); outline-offset: -3px; }
+.inspect-head { display: flex; justify-content: space-between; align-items: center; color: var(--brand); font-weight: 700; font-size: 13px; margin-bottom: 4px; }
+
+/* 역추적 재생 */
+.trace-head { display: flex; flex-wrap: wrap; justify-content: space-between; align-items: center; gap: 8px; }
+.trace li { transition: opacity .2s, background .2s; border-radius: 6px; padding: 2px 6px; }
+.trace li.now { background: #fff1e6; box-shadow: inset 3px 0 0 var(--path); }
+.trace li.later { opacity: .35; }
+
+/* 검증 실험실 */
+.card.lab { border-color: #b9d8c6; }
+.lab-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 12px; }
+@media (max-width: 900px) { .lab-grid { grid-template-columns: 1fr; } }
+.lab-box { border: 1px solid var(--line); border-radius: 8px; padding: 12px 14px; margin-bottom: 12px; background: #fcfdfc; }
+.lab-box h3 { margin: 0 0 8px; font-size: 15px; }
+.checklist { list-style: none; padding: 0; margin: 6px 0; font-size: 14px; }
+.checklist li { padding: 3px 0; }
+.checklist li.ok { color: var(--ok); }
+.checklist li.bad { color: var(--bad); }
+.checklist li.warn { color: #8a5a00; }
+.checklist li small { color: var(--muted); }
+.complexity { font-size: 13.5px; background: #f3f5f9; border-radius: 6px; padding: 8px 10px; margin-top: 8px; }
+.lab-summary { margin: 8px 0 4px; font-size: 15px; }
+.lab-summary .badge { font-size: 14px; padding: 3px 12px; }
+.lab-table { width: 100%; }
+.lab-table td.left { text-align: left; color: var(--bad); }
+.lab-table tr { animation: rise .35s ease both; }

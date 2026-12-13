@@ -6,6 +6,7 @@
 (function () {
   'use strict';
   const K = window.Knapsack;
+  const V = window.KnapsackVerify;
   // 애니메이션 모듈이 없어도 시뮬레이터는 동작하도록 no-op 대체
   const M = window.Motion || {
     reduced: () => true, animateNumber: (n, f, t) => { n.textContent = String(t); }, replay: () => {},
@@ -77,6 +78,9 @@
     showAnswer: true, // 최적의 답 공개 여부 (DP 계산을 마치는 순간 자동 공개, 이후에도 다시 가릴 수 있음)
     // 애니메이션용 이전 화면 상태 (변화량만 움직이게 하기 위함)
     anim: { truckIds: new Set(), wasOver: false, userWasOptimal: false, bars: {}, opt: null },
+    inspect: null, // 사용자가 클릭해 살펴보는 칸 { i, w }
+    traceIdx: null, // 역추적 단계 재생 위치 (null이면 재생 안 함)
+    quiz: { on: false, asked: 0, correct: 0, question: null, feedback: null }, // 예측 모드
   };
 
   const isDone = () => state.solution !== null && state.stepIndex >= state.solution.steps.length;
@@ -101,6 +105,9 @@
     state.greedy = res.ok ? K.solveGreedy(res.problem) : null;
     state.stepIndex = 0;
     state.anim.userWasOptimal = false;
+    clearViewModes();
+    state.quiz.asked = 0;
+    state.quiz.correct = 0;
     $('reset-notice').hidden = !(notify && hadProgress);
     if (!$('reset-notice').hidden) M.replay($('reset-notice'), 'flash-in');
     renderAllExceptInputs();
@@ -166,8 +173,50 @@
   }
 
   // 실행 제어 ------------------------------------------------------------------
+  /** 칸 살펴보기·역추적 재생·예측 질문을 모두 닫는다 */
+  function clearViewModes() {
+    state.inspect = null;
+    state.traceIdx = null;
+    state.quiz.question = null;
+    state.quiz.feedback = null;
+  }
+
+  /** 「다음 단계」: 예측 모드면 먼저 질문을 띄우고, 아니면 바로 한 칸 진행 */
+  function nextStep() {
+    if (!state.solution || isDone()) return;
+    if (state.quiz.on) {
+      if (state.quiz.question) return; // 이미 질문 중
+      state.inspect = null;
+      state.traceIdx = null;
+      state.quiz.feedback = null;
+      state.quiz.question = state.solution.steps[state.stepIndex];
+      renderRun();
+      return;
+    }
+    step(1);
+  }
+
+  /**
+   * 예측 답안 처리: 채점 후 해당 칸을 실제로 계산(한 단계 진행)한다.
+   * @param {object|null} choice  quizChoices() 보기 중 하나, null이면 건너뛰기
+   */
+  function answerQuiz(choice) {
+    const q = state.quiz.question;
+    if (!q) return;
+    if (choice) {
+      state.quiz.asked++;
+      if (choice.kind === 'correct') state.quiz.correct++;
+    }
+    state.quiz.question = null;
+    step(1);
+    state.quiz.feedback = choice ? { choice, step: q } : null; // step()이 지운 뒤에 기록
+    renderStepExplain();
+    renderQuizScore();
+  }
+
   function step(delta) {
     if (!state.solution) return;
+    clearViewModes();
     const total = state.solution.steps.length;
     const wasDone = isDone();
     state.stepIndex = Math.min(total, Math.max(0, state.stepIndex + delta));
@@ -180,12 +229,14 @@
   function runToEnd() {
     if (!state.solution) return;
     stopAuto();
+    clearViewModes();
     state.stepIndex = state.solution.steps.length;
     revealOnFinish();
     renderRun();
   }
   function resetRun() {
     stopAuto();
+    clearViewModes();
     state.stepIndex = 0;
     renderRun();
   }
@@ -361,9 +412,10 @@
     const has = state.solution !== null;
     const total = has ? state.solution.steps.length : 0;
     $('btn-prev').disabled = !has || state.stepIndex === 0 || !!state.autoTimer;
-    $('btn-step').disabled = !has || isDone() || !!state.autoTimer;
+    $('btn-step').disabled = !has || isDone() || !!state.autoTimer || !!state.quiz.question;
+    $('btn-step').textContent = state.quiz.on ? '다음 칸 예측 ▶' : '다음 단계 ▶';
     $('btn-run').disabled = !has || isDone();
-    $('btn-auto').disabled = !has || (isDone() && !state.autoTimer) || total === 0;
+    $('btn-auto').disabled = !has || (isDone() && !state.autoTimer) || total === 0 || state.quiz.on;
     $('btn-auto').textContent = state.autoTimer ? '일시정지 ❚❚' : '자동 재생 ▷';
     $('btn-reset').disabled = !has || (state.stepIndex === 0 && !state.autoTimer);
   }
@@ -376,6 +428,15 @@
     renderResult();
     renderAnswer();
     renderCompare();
+    renderLabLive();
+    renderQuizScore();
+  }
+
+  function renderQuizScore() {
+    const box = $('quiz-score');
+    box.hidden = !state.quiz.on;
+    const { asked, correct } = state.quiz;
+    box.textContent = asked ? `예측 정답 ${correct} / ${asked} (${Math.round((correct / asked) * 100)}%)` : '예측 정답 0 / 0';
   }
 
   function renderProgress() {
@@ -394,24 +455,63 @@
     return state.solution.steps[state.stepIndex - 1];
   }
 
+  /** (i, w) 칸을 계산한 단계 정보 */
+  function stepAt(i, w) {
+    return state.solution.steps[(i - 1) * state.problem.capacity + (w - 1)];
+  }
+
+  /**
+   * DP 표에서 강조할 칸을 모드 우선순위대로 정한다.
+   * 칸 살펴보기 > 예측 질문 > 역추적 재생 > 방금 계산한 칸(계산 중일 때)
+   * @returns {{ cur: {i,w}, ex: {i,w}|null, in: {i,w}|null } | null}
+   */
+  function highlightTarget() {
+    const fromStep = (s) => ({ cur: { i: s.i, w: s.w }, ex: s.excludeRef, in: s.includeRef });
+    if (state.inspect) return fromStep(stepAt(state.inspect.i, state.inspect.w));
+    if (state.quiz.question) return fromStep(state.quiz.question);
+    if (isDone() && state.traceIdx !== null) {
+      const t = state.solution.trace[state.traceIdx];
+      if (!t) return null;
+      return { cur: { i: t.i, w: t.w }, ex: { i: t.i - 1, w: t.w }, in: t.taken ? { i: t.i - 1, w: t.nextW } : null };
+    }
+    const cur = currentStep();
+    return cur && !isDone() ? fromStep(cur) : null;
+  }
+
+  /** 표의 칸 클릭(또는 Enter) → 그 칸의 계산 과정을 설명 패널에 표시 */
+  function onDpCellActivate(event) {
+    const td = event.target.closest('td[data-i]');
+    if (!td || !td.classList.contains('clickable') || state.quiz.question) return;
+    stopAuto();
+    state.inspect = { i: Number(td.dataset.i), w: Number(td.dataset.w) };
+    state.traceIdx = null;
+    state.quiz.feedback = null;
+    renderDpTable();
+    renderStepExplain();
+  }
+
   function renderDpTable() {
     const table = $('dp-table');
     if (!state.solution) return table.replaceChildren();
     const { items, capacity } = state.problem;
     const { table: dp, trace } = state.solution;
-    const cur = currentStep();
     const done = isDone();
+    const tracing = done && state.traceIdx !== null;
 
     // 각 칸의 계산 완료 여부: (i,w) 단계 번호 = (i-1)*W + (w-1)
     const computed = (i, w) => i === 0 || w === 0 || (i - 1) * capacity + (w - 1) < state.stepIndex;
+
+    // 강조할 칸: { cur, ex, in } — 모드에 따라 결정
+    const focus = highlightTarget();
     const pathCells = new Set();
     const takenRows = new Set();
     if (done) {
-      for (const t of trace) {
+      const shown = tracing ? trace.slice(0, state.traceIdx + 1) : trace;
+      for (const t of shown) {
         pathCells.add(`${t.i},${t.w}`);
         if (t.taken) takenRows.add(t.i);
       }
-      pathCells.add(`0,${trace.length ? trace[trace.length - 1].nextW : capacity}`);
+      if (!tracing || state.traceIdx >= trace.length) pathCells.add(`0,${trace.length ? trace[trace.length - 1].nextW : capacity}`);
     }
 
     const head = el('tr', {}, el('th', { class: 'row-head' }, 'i↓ w→'), Array.from({ length: capacity + 1 }, (_, w) => el('th', {}, w)));
@@ -427,19 +527,22 @@
         const isComputed = computed(i, w);
         if (isInit) classes.push('init');
         if (!isComputed) classes.push('pending');
-        if (cur && !done) {
-          if (cur.i === i && cur.w === w) classes.push('cur', 'pop');
-          else if (cur.excludeRef.i === i && cur.excludeRef.w === w) classes.push('ex', 'flash');
-          else if (cur.includeRef && cur.includeRef.i === i && cur.includeRef.w === w) classes.push('in', 'flash');
+        const isQuizCell = state.quiz.question && state.quiz.question.i === i && state.quiz.question.w === w;
+        if (focus) {
+          if (focus.cur.i === i && focus.cur.w === w) classes.push('cur', 'pop');
+          else if (focus.ex && focus.ex.i === i && focus.ex.w === w) classes.push('ex', 'flash');
+          else if (focus.in && focus.in.i === i && focus.in.w === w) classes.push('in', 'flash');
         }
+        if (isComputed && i > 0 && w > 0) classes.push('clickable');
         if (done && pathCells.has(`${i},${w}`)) classes.push('path');
-        if (done && i === items.length && w === capacity) classes.push('final');
+        if (done && !tracing && i === items.length && w === capacity) classes.push('final');
         // 역추적 경로는 아래(dp[n][W])에서 위로 차례로 나타나게 지연시간 부여
-        const pathOrder = done && pathCells.has(`${i},${w}`) ? items.length - i : null;
+        const pathOrder = done && !tracing && pathCells.has(`${i},${w}`) ? items.length - i : null;
         cells.push(el('td', {
-          class: classes.join(' '), title: `dp[${i}][${w}]`,
+          class: classes.join(' '), title: `dp[${i}][${w}]`, 'data-i': i, 'data-w': w,
+          tabindex: isComputed && i > 0 && w > 0 ? 0 : null,
           style: pathOrder !== null ? `--d:${pathOrder * 160}ms` : null,
-        }, isComputed ? dp[i][w] : '·'));
+        }, isQuizCell ? '?' : isComputed ? dp[i][w] : '·'));
       }
       rows.push(el('tr', { class: done && takenRows.has(i) ? 'taken' : '' }, label, cells));
     }
@@ -453,6 +556,16 @@
   function renderStepExplain() {
     const box = $('step-explain');
     if (!state.solution) return box.replaceChildren(el('div', { class: 'placeholder' }, '입력을 고치면 단계별 설명이 표시됩니다.'));
+    if (state.quiz.question) return showExplain(box, quizQuestionView(state.quiz.question));
+    if (state.inspect) {
+      const s = stepAt(state.inspect.i, state.inspect.w);
+      return showExplain(box, [
+        el('div', { class: 'inspect-head' }, el('span', {}, '🔍 클릭한 칸 살펴보기'),
+          el('button', { type: 'button', class: 'btn icon', onclick: () => { state.inspect = null; renderDpTable(); renderStepExplain(); } }, '닫기 ✕')),
+        ...stepExplanation(s, `dp[${s.i}][${s.w}] 은(는) 어떻게 계산됐을까?`),
+      ]);
+    }
+    if (isDone() && state.traceIdx !== null) return showExplain(box, traceExplanation(state.traceIdx));
     const s = currentStep();
     if (!s) {
       return box.replaceChildren(
@@ -461,9 +574,28 @@
         el('p', { class: 'line' }, state.solution.steps.length ? '「다음 단계 ▶」를 눌러 dp[1][1]부터 한 칸씩 채워 보세요.' : '용량이 0이라 채울 칸이 없습니다. 결과는 바로 아래에서 확인하세요.'),
       );
     }
+    const fb = state.quiz.feedback;
+    const feedback = fb ? [quizFeedbackView(fb)] : [];
+    showExplain(box, [...feedback, ...stepExplanation(s, `단계 ${state.stepIndex}: dp[${s.i}][${s.w}] 계산`)]);
+  }
+
+  /** 설명 패널 내용 교체 + 등장 효과 (빠른 자동 재생 중에는 흐려 보이므로 생략) */
+  function showExplain(box, nodes) {
+    box.replaceChildren(...nodes);
+    const fastAuto = !!state.autoTimer && Number($('speed').value) < 400;
+    if (fastAuto) box.classList.remove('slide-in');
+    else M.replay(box, 'slide-in');
+  }
+
+  /**
+   * 한 칸의 계산 과정 설명 노드들
+   * @param {object} s  K.computeCell 결과
+   * @param {string} heading
+   */
+  function stepExplanation(s, heading) {
     const { item, i, w } = s;
     const lines = [
-      el('h3', {}, `단계 ${state.stepIndex}: dp[${i}][${w}] 계산`),
+      el('h3', {}, heading),
       el('p', { class: 'line' }, `현재 화물: i=${i} `, el('b', {}, item.name), ` (무게 ${item.weight}, 가치 ${item.value}) · 현재 용량 w=${w}`),
       el('p', { class: 'line' }, el('span', { class: 'chip ex' }, '① 제외'), ` ${item.name}을(를) 싣지 않으면 dp[${i - 1}][${w}] = `, el('b', {}, s.excludeValue)),
     ];
@@ -480,11 +612,66 @@
     else if (s.includeValue === s.excludeValue) verdictText = `→ 두 값이 ${s.result}(으)로 같으므로 규칙에 따라 제외를 택합니다.`;
     else verdictText = `→ max(${s.excludeValue}, ${s.includeValue}) = ${s.result} · 싣지 않는 편이 더 이득이므로 제외합니다.`;
     lines.push(el('div', { class: `verdict ${s.decision}` }, verdictText));
-    box.replaceChildren(...lines);
-    // 빠른 자동 재생 중에는 애니메이션이 끝나기 전에 다음 단계가 와서 흐려 보이므로 생략
-    const fastAuto = !!state.autoTimer && Number($('speed').value) < 400;
-    if (fastAuto) box.classList.remove('slide-in');
-    else M.replay(box, 'slide-in');
+    return lines;
+  }
+
+  /** 예측 모드 질문 화면 */
+  function quizQuestionView(q) {
+    const { item, i, w } = q;
+    const choices = V.quizChoices(state.solution.table, q);
+    return [
+      el('h3', {}, `🧠 예측: dp[${i}][${w}] 의 값은?`),
+      el('p', { class: 'line' }, `화물 `, el('b', {}, item.name), ` (무게 ${item.weight}, 가치 ${item.value}) · 용량 w=${w}`),
+      el('p', { class: 'line hint' }, `파란 칸 = 싣지 않을 때 참고할 값, 초록 칸 = 실을 때 참고할 값${q.fits ? '' : ' (이번에는 무게가 커서 초록 칸이 없습니다)'}`),
+      el('div', { class: 'quiz-choices' }, choices.map((c) =>
+        el('button', { type: 'button', class: 'btn quiz-choice', onclick: () => answerQuiz(c) }, String(c.value)))),
+      el('button', { type: 'button', class: 'btn icon quiz-skip', onclick: () => answerQuiz(null) }, '모르겠어요 — 답 보기'),
+    ];
+  }
+
+  function quizFeedbackView({ choice, step: s }) {
+    if (choice.kind === 'correct') {
+      return el('div', { class: 'quiz-feedback ok' }, `⭕ 정답! dp[${s.i}][${s.w}] = ${s.result}`);
+    }
+    return el('div', { class: 'quiz-feedback bad' }, `❌ ${choice.value}은(는) 오답 — ${choice.note} 정답은 ${s.result}입니다.`);
+  }
+
+  /** 역추적 재생 설명 */
+  function traceExplanation(k) {
+    const { trace } = state.solution;
+    if (k >= trace.length) {
+      const sel = state.solution.selection;
+      return [
+        el('h3', {}, `역추적 완료 (${trace.length} / ${trace.length})`),
+        el('p', { class: 'line' }, `i=0 행에 도착했습니다. 고른 화물: `, el('b', {}, listNames(sel.items))),
+        el('div', { class: 'verdict include' }, `총무게 ${sel.totalWeight}, 총가치 ${sel.totalValue} = dp[n][W] ✔`),
+      ];
+    }
+    const t = trace[k];
+    const lines = [
+      el('h3', {}, `역추적 ${k + 1} / ${trace.length}: i=${t.i} ${t.item.name}`),
+      el('p', { class: 'line' }, `현재 칸 dp[${t.i}][${t.w}] = `, el('b', {}, t.current), ` · 바로 위 칸 `, el('span', { class: 'chip ex' }, `dp[${t.i - 1}][${t.w}] = ${t.above}`)),
+    ];
+    if (t.taken) {
+      lines.push(el('p', { class: 'line' }, `값이 다릅니다 → ${t.item.name} 없이는 ${t.current}을(를) 만들 수 없으므로 ${t.item.name}을(를) 실었습니다.`));
+      lines.push(el('div', { class: 'verdict include' }, `→ ${t.item.name} 포함 · 남은 용량 ${t.w} - ${t.item.weight} = ${t.nextW} → 다음은 `, el('span', { class: 'chip in' }, `dp[${t.i - 1}][${t.nextW}]`)));
+    } else {
+      lines.push(el('p', { class: 'line' }, `값이 같습니다 → ${t.item.name} 없이도 같은 가치를 얻을 수 있으므로 싣지 않았습니다.`));
+      lines.push(el('div', { class: 'verdict exclude' }, `→ ${t.item.name} 제외 · 용량 그대로 ${t.w} → 다음은 dp[${t.i - 1}][${t.w}]`));
+    }
+    return lines;
+  }
+
+  /** 역추적 재생 이동 (null이면 종료) */
+  function setTraceIdx(k) {
+    if (!isDone()) return;
+    const max = state.solution.trace.length;
+    state.inspect = null;
+    state.traceIdx = k === null ? null : Math.max(0, Math.min(max, k));
+    renderDpTable();
+    renderStepExplain();
+    renderResult();
+    if (state.traceIdx !== null) $('dp-table').scrollIntoView({ block: 'nearest', behavior: M.reduced() ? 'auto' : 'smooth' });
   }
 
   function renderResult() {
@@ -496,7 +683,8 @@
     }
     const { selection, trace, optimalValue } = state.solution;
     const { capacity, items } = state.problem;
-    const traceList = trace.map((t) => el('li', {},
+    const tIdx = state.traceIdx;
+    const traceList = trace.map((t, k) => el('li', { class: tIdx === null ? '' : k === tIdx ? 'now' : k > tIdx ? 'later' : '' },
       `i=${t.i} ${t.item.name}, 남은 용량 ${t.w}: dp[${t.i}][${t.w}] = ${t.current} `,
       t.taken
         ? el('span', { class: 'take' }, `≠ dp[${t.i - 1}][${t.w}] = ${t.above} → 포함 (이 화물이 있어야만 ${t.current}을(를) 만들 수 있음), 남은 용량 ${t.w} - ${t.item.weight} = ${t.nextW}`)
@@ -507,7 +695,16 @@
         kpi('총무게 (×100kg)', `${selection.totalWeight} / ${capacity}`),
         kpi('최대 총가치 dp[n][W]', optimalValue),
         kpi('검증', selection.totalValue === optimalValue && selection.feasible ? '✔ 가치 일치 · 용량 이내' : '✖ 불일치')),
-      el('p', {}, el('b', {}, '선택 이유 (역추적): '), `dp[${items.length}][${capacity}]에서 출발해 위쪽 행으로 올라가며 값이 바뀐 행의 화물을 고릅니다.`),
+      el('div', { class: 'trace-head' },
+        el('p', {}, el('b', {}, '선택 이유 (역추적): '), `dp[${items.length}][${capacity}]에서 출발해 위쪽 행으로 올라가며 값이 바뀐 행의 화물을 고릅니다.`),
+        el('div', { class: 'btn-row' },
+          tIdx === null
+            ? el('button', { type: 'button', class: 'btn primary', id: 'trace-start', onclick: () => setTraceIdx(0) }, '역추적 한 단계씩 보기 ▶')
+            : [
+              el('button', { type: 'button', class: 'btn', disabled: tIdx === 0, onclick: () => setTraceIdx(tIdx - 1) }, '◀ 이전'),
+              el('button', { type: 'button', class: 'btn primary', id: 'trace-next', disabled: tIdx >= trace.length, onclick: () => setTraceIdx(tIdx + 1) }, '다음 ▶'),
+              el('button', { type: 'button', class: 'btn', onclick: () => setTraceIdx(null) }, '전체 보기'),
+            ])),
       el('ol', { class: 'trace' }, traceList),
     );
     if (!state.anim.resultShown) M.replay(box, 'slide-in');
@@ -584,6 +781,90 @@
   function resetAnswerAnim() {
     state.anim.bars = {};
     state.anim.opt = null;
+  }
+
+  // ---------------------------------------------------------------------------
+  // 검증 실험실
+  // ---------------------------------------------------------------------------
+  const passBadge = (ok, okText = '통과 ✔', badText = '실패 ✖') => el('span', { class: `badge ${ok ? 'ok' : 'bad'}` }, ok ? okText : badText);
+
+  /** 현재 입력에 대한 자동 검증 체크리스트 + 복잡도 비교 */
+  function renderLabLive() {
+    const list = $('lab-live');
+    const cx = $('lab-complexity');
+    if (!state.problem) {
+      list.replaceChildren(el('li', { class: 'placeholder' }, '입력 오류를 해결하면 검사합니다.'));
+      return cx.replaceChildren();
+    }
+    const r = V.checkProblem(K, state.problem);
+    list.replaceChildren(...r.checks.map((c) => el('li', { class: c.ok ? 'ok' : 'bad' }, c.ok ? '✔ ' : '✖ ', el('b', {}, c.label), el('small', {}, ` — ${c.detail}`))));
+    const n = state.problem.items.length;
+    const W = state.problem.capacity;
+    cx.replaceChildren(
+      el('b', {}, '계산량 비교 '),
+      `DP 표 ${n} × ${W} = ${n * W}칸 vs 완전탐색 2^${n} = ${(2 ** n).toLocaleString()}가지 조합`,
+      el('br'),
+      el('small', {}, '물품이 30개면 DP는 30 × 30 = 900칸이지만 완전탐색은 2^30 ≈ 10억 7천만 가지입니다. 대신 DP는 용량 W가 커질수록 표가 커집니다(O(n·W)).'),
+    );
+  }
+
+  function runLabRequired() {
+    const results = V.runRequiredTests(K);
+    const allPass = results.every((r) => r.pass);
+    const fmt = (names) => (names.length ? names.join('·') : '선택 없음');
+    $('lab-required-out').replaceChildren(
+      el('p', { class: 'lab-summary' }, passBadge(allPass, `4 / 4 통과 ✔`, `${results.filter((r) => r.pass).length} / 4 통과`)),
+      el('table', { class: 'mini-table lab-table' },
+        el('thead', {}, el('tr', {}, ['테스트', '입력', 'DP 예상 결과', '실제 결과', '탐욕법', '자동 검사', '판정', ''].map((h) => el('th', {}, h)))),
+        el('tbody', {}, results.map((r) => el('tr', {},
+          el('td', {}, r.test.name),
+          el('td', {}, `기본 예제, 용량 ${r.test.capacity}`),
+          el('td', {}, `${fmt(r.test.expectNames)}, 무게 ${r.test.expectWeight}, 가치 ${r.test.expectValue}`),
+          el('td', {}, `${fmt(r.actualNames)}, 무게 ${r.actualWeight}, 가치 ${r.actualValue}`),
+          el('td', {}, `${fmt(r.greedyNames)}, 가치 ${r.greedyValue}`),
+          el('td', { title: r.checks.map((c) => `${c.ok ? '✔' : '✖'} ${c.label}`).join('\n') }, `${r.checks.filter((c) => c.ok).length} / ${r.checks.length}`),
+          el('td', {}, passBadge(r.pass)),
+          el('td', {}, el('button', { type: 'button', class: 'btn icon', onclick: () => loadProblemIntoSimulator(K.DEFAULT_EXAMPLE.items, r.test.capacity) }, '불러오기')))))),
+      el('small', {}, '자동 검사 5항목: 총무게 ≤ 용량, 총가치 = dp[n][W], 중복 선택 없음, DP = 완전탐색 최적값, 탐욕법 ≤ DP (마우스를 올리면 항목별 결과)'),
+    );
+  }
+
+  function runLabInvalid() {
+    const results = V.runInvalidInputTests(K);
+    const passCount = results.filter((r) => r.pass).length;
+    $('lab-invalid-out').replaceChildren(
+      el('p', { class: 'lab-summary' }, passBadge(passCount === results.length, `${passCount} / ${results.length} 통과 ✔`, `${passCount} / ${results.length} 통과`)),
+      el('table', { class: 'mini-table lab-table' },
+        el('thead', {}, el('tr', {}, ['잘못된 입력', '입력값', '화면에 표시되는 오류 안내', '판정'].map((h) => el('th', {}, h)))),
+        el('tbody', {}, results.map((r) => el('tr', {}, el('td', {}, r.label), el('td', {}, r.input), el('td', { class: 'left' }, r.message), el('td', {}, passBadge(r.pass)))))),
+    );
+  }
+
+  function runLabRandom() {
+    const out = $('lab-random-out');
+    const started = performance.now();
+    const r = V.runRandomCrossCheck(K, 1000, Date.now() % 100000);
+    const ms = Math.round(performance.now() - started);
+    const ce = r.smallestCounterexample;
+    out.replaceChildren(
+      el('p', { class: 'lab-summary' }, passBadge(r.fail === 0, `${r.pass.toLocaleString()} / ${r.count.toLocaleString()} 일치 ✔`, `${r.fail}건 불일치 ✖`), el('small', {}, ` (${ms}ms)`)),
+      el('ul', { class: 'checklist' },
+        el('li', {}, `물품 1~10개, 용량 0~30, 무게 1~30, 가치 0~100 무작위 입력 ${r.count.toLocaleString()}건`),
+        el('li', {}, '각 건마다 DP 최적값 = 완전탐색 최적값, 복원 조합 유효, 중복 없음 확인'),
+        el('li', { class: 'warn' }, `탐욕법이 최적을 놓친 경우: ${r.greedyMiss}건 (${((r.greedyMiss / r.count) * 100).toFixed(1)}%), 최대 차이 ${r.worstGap}`)),
+      ce ? el('button', { type: 'button', class: 'btn', onclick: () => loadProblemIntoSimulator(ce.items, ce.capacity) }, `탐욕법 반례 불러오기 (물품 ${ce.items.length}개)`) : null,
+    );
+  }
+
+  /** 검증 실험실의 문제를 시뮬레이터 입력으로 불러오고 맨 위 정답 패널로 이동 */
+  function loadProblemIntoSimulator(items, capacity) {
+    state.rawCapacity = String(capacity);
+    state.rawItems = items.map((it) => ({ id: nextId++, name: it.name, weight: String(it.weight), value: String(it.value) }));
+    state.picks.clear();
+    renderInputs();
+    onInputChanged({ notify: false });
+    M.toast(`불러왔습니다: 물품 ${items.length}개, 용량 ${capacity}`);
+    $('sec-answer').scrollIntoView({ behavior: M.reduced() ? 'auto' : 'smooth', block: 'start' });
   }
 
   function kpi(label, value) {
@@ -704,16 +985,33 @@
     });
     $('add-item').addEventListener('click', addItem);
     document.querySelectorAll('[data-preset]').forEach((btn) => btn.addEventListener('click', () => loadPreset(btn.dataset.preset)));
-    $('btn-step').addEventListener('click', () => step(1));
+    $('btn-step').addEventListener('click', nextStep);
     $('btn-prev').addEventListener('click', () => step(-1));
     $('btn-run').addEventListener('click', runToEnd);
     $('btn-reset').addEventListener('click', resetRun);
     $('btn-auto').addEventListener('click', toggleAuto);
     $('btn-toggle-answer').addEventListener('click', toggleAnswer);
+    $('dp-table').addEventListener('click', onDpCellActivate);
+    $('dp-table').addEventListener('keydown', (e) => { if (e.key === 'Enter') onDpCellActivate(e); });
+    $('quiz-mode').addEventListener('change', (e) => {
+      stopAuto();
+      state.quiz = { on: e.target.checked, asked: 0, correct: 0, question: null, feedback: null };
+      renderRun();
+    });
+    $('lab-required').addEventListener('click', runLabRequired);
+    $('lab-invalid').addEventListener('click', runLabInvalid);
+    $('lab-random').addEventListener('click', runLabRandom);
+    $('lab-run-all').addEventListener('click', () => { runLabRequired(); runLabInvalid(); runLabRandom(); });
+    // 키보드: 입력칸에 포커스가 없을 때 ← → 로 단계 이동
+    document.addEventListener('keydown', (e) => {
+      if (e.target.closest('input, select, textarea') || e.altKey || e.ctrlKey || e.metaKey) return;
+      if (e.key === 'ArrowRight' && !$('btn-step').disabled) { e.preventDefault(); nextStep(); }
+      if (e.key === 'ArrowLeft' && !$('btn-prev').disabled) { e.preventDefault(); step(-1); }
+    });
   }
 
   function init() {
-    if (!K) {
+    if (!K || !V) {
       document.body.prepend(el('div', { class: 'errors' }, 'knapsack.js를 불러오지 못했습니다. index.html과 js 폴더가 같은 위치에 있는지 확인하세요.'));
       return;
     }

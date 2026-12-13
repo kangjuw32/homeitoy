@@ -135,6 +135,32 @@ test('T19 무작위 입력 2,000건에서 DP 최적값 = 완전탐색 최적값,
   console.log(`      탐욕법이 최적해를 놓친 경우: ${greedyMiss} / 2000`);
 });
 
+console.log('\n[검증 모듈 verify.js — 브라우저 검증 실험실과 같은 코드]');
+const V = require(path.join(__dirname, '..', 'js', 'verify.js'));
+test('T20 필수 테스트 4종 모두 통과 (예상 결과 일치 + 자동 검사 5항목)', () => {
+  const r = V.runRequiredTests(K);
+  assert.equal(r.length, 4);
+  for (const x of r) assert.ok(x.pass, `${x.test.name} 실패`);
+});
+test('T21 오류 입력 11종 모두 올바른 오류 안내', () => {
+  const r = V.runInvalidInputTests(K);
+  assert.equal(r.length, 11);
+  for (const x of r) assert.ok(x.pass, `${x.label}: ${x.message}`);
+});
+test('T22 무작위 교차 검증 1,000건 전부 일치, 탐욕 반례 발견', () => {
+  const r = V.runRandomCrossCheck(K, 1000, 7);
+  assert.equal(r.fail, 0);
+  assert.ok(r.greedyMiss > 0 && r.smallestCounterexample);
+});
+test('T23 예측 보기: dp[2][10] 정답 30 + 중복 선택 오답 48 포함', () => {
+  const dp = K.solveDp(base(10));
+  const st = dp.steps.find((x) => x.i === 2 && x.w === 10);
+  const c = V.quizChoices(dp.table, st);
+  assert.deepEqual(c.map((x) => x.value), [24, 30, 48]);
+  assert.equal(c.find((x) => x.kind === 'correct').value, 30);
+  assert.equal(c.find((x) => x.kind === 'sameRow').value, 48);
+});
+
 const failed = results.filter((r) => !r.ok).length;
 console.log(`\n결과: ${results.length - failed} 통과 / ${failed} 실패`);
 process.exit(failed ? 1 : 0);

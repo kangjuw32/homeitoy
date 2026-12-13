@@ -144,6 +144,64 @@ const IMG = path.join(__dirname, '..', 'docs', 'img');
     await setCap(10); await runAll();
   });
 
+  await check('DP 칸 클릭 → 그 칸의 계산 설명', async () => {
+    await setCap(10); await runAll();
+    await page.click('#dp-table td[data-i="3"][data-w="10"]');
+    const t = await text('#step-explain');
+    assert.match(t, /클릭한 칸 살펴보기/);
+    assert.match(t, /24 \+ 24 = 48/);
+    assert.equal(await page.locator('#dp-table td.cur').getAttribute('title'), 'dp[3][10]');
+  });
+
+  await check('역추적 한 단계씩 재생', async () => {
+    await page.click('#trace-start');
+    assert.match(await text('#step-explain'), /역추적 1 \/ 3: i=3 C/);
+    assert.match(await text('#step-explain'), /C 포함/);
+    await page.click('#trace-next'); await page.click('#trace-next');
+    assert.match(await text('#step-explain'), /A 제외/);
+    await page.click('#trace-next');
+    assert.match(await text('#step-explain'), /역추적 완료/);
+    assert.equal(await page.isDisabled('#trace-next'), true);
+  });
+
+  await check('예측 모드: 정답·오답 채점, 중복 선택 오답 설명', async () => {
+    await page.check('#quiz-mode');
+    await page.click('#btn-reset').catch(() => {});
+    await setCap(10);
+    assert.match(await page.innerText('#btn-step'), /예측/);
+    // 첫 칸 dp[1][1]: 정답 0
+    await page.click('#btn-step');
+    assert.match(await text('#step-explain'), /예측: dp\[1\]\[1\]/);
+    await page.locator('.quiz-choice', { hasText: /^0$/ }).click();
+    assert.match(await text('#step-explain'), /정답!/);
+    assert.match(await page.innerText('#quiz-score'), /1 \/ 1/);
+    // dp[2][10]까지 이동 후 중복 선택 오답(48) 고르기
+    await page.uncheck('#quiz-mode');
+    for (let k = 0; k < 18; k++) await page.click('#btn-step');
+    await page.check('#quiz-mode');
+    await page.click('#btn-step');
+    assert.match(await text('#step-explain'), /dp\[2\]\[10\]/);
+    await page.locator('.quiz-choice', { hasText: /^48$/ }).click();
+    assert.match(await text('#step-explain'), /두 번 싣는 셈/);
+    await page.uncheck('#quiz-mode');
+  });
+
+  await check('검증 실험실: 전체 실행 → 4/4, 11/11, 1,000/1,000 + 반례 불러오기', async () => {
+    await page.click('#lab-run-all');
+    assert.match(await text('#lab-required-out'), /4 \/ 4 통과/);
+    assert.match(await text('#lab-invalid-out'), /11 \/ 11 통과/);
+    assert.match(await text('#lab-random-out'), /1,000 \/ 1,000 일치/);
+    assert.match(await text('#lab-live'), /DP 최적값 = 완전탐색 최적값/);
+    assert.equal(await page.locator('#lab-live li.bad').count(), 0);
+    if (SHOTS) await page.locator('section:has(#sec-lab)').screenshot({ path: path.join(IMG, 'lab.png') });
+    await page.locator('#lab-random-out button').click();
+    await page.waitForFunction(() => /최대 총가치/.test(document.querySelector('#answer').innerText));
+    assert.match(await text('#greedy-why'), /DP를 끝까지|정답을 공개|왜 탐욕법/);
+    await page.click('[data-preset=default]');
+    await setCap(10);
+    await runAll();
+  });
+
   await check('입력 변경 시 실행 결과·진행 상태 초기화', async () => {
     assert.match(await text('#progress'), /30 \/ 30/);
     await page.locator('#items-body tr').nth(0).locator('[data-field=value]').fill('31');

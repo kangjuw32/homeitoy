@@ -18,6 +18,7 @@ function build() {
   };
   inline(/<link rel="stylesheet" href="css\/style\.css" \/>/, 'css/style.css', (c) => `<style>\n${c}</style>`);
   inline(/<script src="js\/knapsack\.js"><\/script>/, 'js/knapsack.js', (c) => `<script>\n${c}</script>`);
+  inline(/<script src="js\/verify\.js"><\/script>/, 'js/verify.js', (c) => `<script>\n${c}</script>`);
   inline(/<script src="js\/motion\.js"><\/script>/, 'js/motion.js', (c) => `<script>\n${c}</script>`);
   inline(/<script src="js\/app\.js"><\/script>/, 'js/app.js', (c) => `<script>\n${c}</script>`);
   const out = path.join(root, 'dist', 'knapsack-simulator.html');
