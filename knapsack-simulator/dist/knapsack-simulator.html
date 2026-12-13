@@ -150,6 +150,38 @@ details { margin: 6px 0; }
 summary { cursor: pointer; font-weight: 700; padding: 4px 0; }
 .guide p, .guide ul { margin: 6px 0 10px; color: #2d3546; }
 .footer { color: var(--muted); font-size: 13px; padding-bottom: 30px; }
+
+/* 최적의 답 패널 */
+.card.answer { border: 2px solid #e8b931; background: linear-gradient(180deg, #fffaf0 0%, #fff 70%); }
+.answer-main { display: grid; grid-template-columns: minmax(0, 2fr) 1fr 1fr; gap: 12px; margin: 6px 0 14px; }
+@media (max-width: 800px) { .answer-main { grid-template-columns: 1fr; } }
+.answer-main .label { color: var(--muted); font-size: 13px; margin-bottom: 6px; }
+.answer-combo .chips { display: flex; flex-wrap: wrap; gap: 8px; }
+.opt-chip { background: #fff3cc; border: 2px solid #e8b931; border-radius: 10px; padding: 6px 12px; font-size: 14px; }
+.opt-chip b { font-size: 18px; margin-right: 6px; }
+.opt-chip.none { background: #f3f5f9; border-color: var(--line); color: var(--muted); }
+.answer-kpi { border: 1px solid var(--line); background: #fff; border-radius: 10px; padding: 10px 14px; }
+.answer-kpi .value { font-size: 28px; font-weight: 800; line-height: 1.2; }
+.answer-kpi.gold { border: 2px solid #e8b931; }
+.answer-kpi.gold .value { color: #b07800; font-size: 34px; }
+.bars { display: grid; gap: 6px; }
+.bar-row { display: grid; grid-template-columns: 120px minmax(0, 1fr) 320px; gap: 10px; align-items: center; font-size: 14px; }
+@media (max-width: 800px) { .bar-row { grid-template-columns: 90px 1fr; } .bar-note { grid-column: 1 / -1; } }
+.bar-label { font-weight: 700; }
+.bar-track { height: 16px; background: #eceff4; border-radius: 999px; overflow: hidden; }
+.bar-fill { height: 100%; border-radius: 999px; }
+.bar-fill.dp { background: #e8b931; }
+.bar-fill.greedy { background: #8ea3c9; }
+.bar-fill.user { background: var(--brand); }
+.bar-note small { color: var(--muted); }
+.bar-note.over { color: var(--bad); font-weight: 700; }
+.bar-note.muted { color: var(--muted); grid-column: 2 / -1; }
+.answer-note { color: var(--muted); font-size: 13px; margin: 10px 0 0; }
+.pick { position: relative; }
+.pick.opt { border-color: #e8b931; box-shadow: 0 0 0 2px #fff3cc; }
+.pick.opt[aria-pressed=true] { border-color: var(--brand); }
+.opt-tag { position: absolute; top: -10px; right: 8px; font-style: normal; font-size: 11px; font-weight: 700; background: #e8b931; color: #fff; padding: 0 6px; border-radius: 999px; }
+.compare-table tr.best td, .compare-table tr.best th { background: #fff7dd; }
 </style>
 </head>
 <body>
@@ -163,6 +195,15 @@ summary { cursor: pointer; font-weight: 700; padding: 4px 0; }
   </header>
 
   <main class="wrap">
+    <!-- 최적의 답 요약 -->
+    <section class="card answer" aria-labelledby="sec-answer">
+      <div class="card-head">
+        <h2 id="sec-answer">🏆 최적의 답 한눈에 보기</h2>
+        <button type="button" class="btn" id="btn-toggle-answer">정답 가리기</button>
+      </div>
+      <div id="answer" aria-live="polite"></div>
+    </section>
+
     <!-- 0. 시나리오 -->
     <section class="card scenario" aria-labelledby="sec-scenario">
       <h2 id="sec-scenario">산업 시나리오와 단순화 가정</h2>
@@ -673,9 +714,12 @@ summary { cursor: pointer; font-weight: 700; padding: 4px 0; }
     greedy: null, // K.solveGreedy 결과
     stepIndex: 0, // 완료된 계산 단계 수 (0 ~ steps.length)
     autoTimer: null,
+    showAnswer: true, // 최적의 답 패널 공개 여부 (DP를 끝까지 실행하면 항상 공개)
   };
 
   const isDone = () => state.solution !== null && state.stepIndex >= state.solution.steps.length;
+  /** 최적해를 화면에 공개해도 되는지 */
+  const isRevealed = () => state.solution !== null && (state.showAnswer || isDone());
 
   // ---------------------------------------------------------------------------
   // 상태 변경
@@ -728,7 +772,14 @@ summary { cursor: pointer; font-weight: 700; padding: 4px 0; }
     if (state.picks.has(id)) state.picks.delete(id);
     else state.picks.add(id);
     renderPicker();
+    renderAnswer();
     renderCompare();
+  }
+
+  function toggleAnswer() {
+    state.showAnswer = !state.showAnswer;
+    renderPicker();
+    renderRun();
   }
 
   // 실행 제어 ------------------------------------------------------------------
@@ -851,7 +902,9 @@ summary { cursor: pointer; font-weight: 700; padding: 4px 0; }
     picker.replaceChildren(
       ...state.rawItems.map((it, idx) => {
         const item = state.problem.items[idx];
-        return el('button', { type: 'button', class: 'pick', 'aria-pressed': state.picks.has(it.id), onclick: () => togglePick(it.id) },
+        const isOpt = isRevealed() && state.solution.selection.indices.includes(idx);
+        return el('button', { type: 'button', class: isOpt ? 'pick opt' : 'pick', 'aria-pressed': state.picks.has(it.id), onclick: () => togglePick(it.id) },
+          isOpt ? el('em', { class: 'opt-tag' }, '🏆 최적') : null,
           el('b', {}, `${state.picks.has(it.id) ? '✔ ' : ''}${item.name}`),
           el('span', {}, `무게 ${item.weight}(${item.weight * 100}kg) · 가치 ${item.value}`));
       }),
@@ -888,6 +941,7 @@ summary { cursor: pointer; font-weight: 700; padding: 4px 0; }
     renderDpTable();
     renderStepExplain();
     renderResult();
+    renderAnswer();
     renderCompare();
   }
 
@@ -1015,6 +1069,59 @@ summary { cursor: pointer; font-weight: 700; padding: 4px 0; }
     );
   }
 
+  /** 맨 위 「최적의 답」 패널: 최적 조합·총무게·최대 가치와 세 방법의 가치 막대 비교 */
+  function renderAnswer() {
+    const box = $('answer');
+    const toggle = $('btn-toggle-answer');
+    toggle.disabled = !state.solution || isDone();
+    toggle.textContent = isRevealed() ? '정답 가리기' : '정답 보기';
+    if (!state.solution) return box.replaceChildren(el('div', { class: 'placeholder' }, '입력 오류를 해결하면 최적의 답이 표시됩니다.'));
+    if (!isRevealed()) {
+      return box.replaceChildren(el('div', { class: 'placeholder' },
+        '정답을 가려 두었습니다. 아래 ②에서 직접 골라 본 뒤 「정답 보기」를 누르거나, ③에서 DP를 끝까지 실행하세요.'));
+    }
+    const { capacity } = state.problem;
+    const { selection: best, optimalValue: opt } = state.solution;
+    const greedy = state.greedy.selection;
+    const user = userSelection();
+
+    const chips = best.items.length
+      ? best.items.map((it) => el('span', { class: 'opt-chip' }, el('b', {}, it.name), ` 무게 ${it.weight} · 가치 ${it.value}`))
+      : [el('span', { class: 'opt-chip none' }, '실을 수 있는 화물 없음 (용량에 맞는 화물이 없음)')];
+
+    const barRow = (label, sel, cls) => {
+      let note;
+      let pct;
+      if (!sel.feasible) { note = `용량 초과 (${sel.totalWeight}/${capacity}) — 무효`; pct = 0; }
+      else {
+        pct = opt > 0 ? (sel.totalValue / opt) * 100 : 100;
+        note = sel.totalValue === opt ? `${sel.totalValue} · 최적 ✔` : `${sel.totalValue} · 최적보다 ${opt - sel.totalValue} 낮음`;
+      }
+      return el('div', { class: 'bar-row' },
+        el('span', { class: 'bar-label' }, label),
+        el('div', { class: 'bar-track' }, el('div', { class: `bar-fill ${cls}`, style: `width:${pct}%` })),
+        el('span', { class: `bar-note${sel.feasible ? '' : ' over'}` }, note, el('small', {}, ` {${listNames(sel.items)}}`)));
+    };
+
+    const bf = K.solveBruteForce(state.problem);
+    const others = bf.bestSelections.filter((s) => s.indices.join() !== best.indices.join());
+
+    box.replaceChildren(
+      el('div', { class: 'answer-main' },
+        el('div', { class: 'answer-combo' }, el('div', { class: 'label' }, '최적 조합 (이 화물들을 실으세요)'), el('div', { class: 'chips' }, chips)),
+        el('div', { class: 'answer-kpi gold' }, el('div', { class: 'label' }, '최대 총가치'), el('div', { class: 'value' }, opt, el('small', {}, ' 만 원'))),
+        el('div', { class: 'answer-kpi' }, el('div', { class: 'label' }, '총무게 / 용량 (×100kg)'),
+          el('div', { class: 'value' }, `${best.totalWeight} / ${capacity}`),
+          el('small', {}, `${best.totalWeight * 100}kg / ${capacity * 100}kg · 남은 ${(capacity - best.totalWeight) * 100}kg`))),
+      el('div', { class: 'bars' },
+        barRow('🏆 DP (최적)', best, 'dp'),
+        barRow('비율 탐욕법', greedy, 'greedy'),
+        user.indices.length ? barRow('내 선택', user, 'user') : el('div', { class: 'bar-row' }, el('span', { class: 'bar-label' }, '내 선택'), el('span', { class: 'bar-note muted' }, '②에서 화물을 골라 보면 여기서 함께 비교됩니다.'))),
+      ...(others.length ? [el('p', { class: 'answer-note' }, `※ 같은 최대 가치(${opt})를 내는 다른 조합도 있습니다: ${others.map((s) => `{${listNames(s.items)}}`).join(', ')} — 모두 정답입니다.`)] : []),
+      el('p', { class: 'answer-note' }, '이 답을 DP가 어떻게 찾는지는 ③에서 한 칸씩, 왜 탐욕법과 다른지는 ⑤에서 확인할 수 있습니다.'),
+    );
+  }
+
   function kpi(label, value) {
     return el('div', { class: 'kpi' }, el('div', { class: 'label' }, label), el('div', { class: 'value' }, value));
   }
@@ -1028,7 +1135,7 @@ summary { cursor: pointer; font-weight: 700; padding: 4px 0; }
       box.replaceChildren(el('div', { class: 'placeholder' }, '입력 오류를 해결하면 비교 결과가 표시됩니다.'));
       return [why, log, brute].forEach((n) => n.replaceChildren());
     }
-    const done = isDone();
+    const done = isRevealed();
     const opt = state.solution.optimalValue;
     const user = userSelection();
     const greedy = state.greedy.selection;
@@ -1040,7 +1147,7 @@ summary { cursor: pointer; font-weight: 700; padding: 4px 0; }
       if (sel.totalValue === opt) return el('span', { class: 'badge ok' }, '최적 ✔');
       return el('span', { class: 'badge warn' }, `최적보다 ${opt - sel.totalValue} 낮음`);
     };
-    const row = (label, sel, extra) => el('tr', {},
+    const row = (label, sel, extra) => el('tr', { class: done && sel.feasible && sel.totalValue === opt ? 'best' : '' },
       el('th', {}, label),
       el('td', {}, listNames(sel.items)),
       el('td', { class: 'cell-num' }, `${sel.totalWeight} / ${state.problem.capacity}`),
@@ -1051,8 +1158,8 @@ summary { cursor: pointer; font-weight: 700; padding: 4px 0; }
       row('내 선택', user, user.indices.length === 0 ? '아직 고른 화물이 없습니다.' : null),
       row('비율 탐욕법', greedy, '가치/무게 비율이 높은 순서로, 들어가면 싣는 방법 (최적 보장 X)'),
       done
-        ? row('동적 계획법(DP)', dpSel, '용량 제한 안에서 최대 총가치를 보장')
-        : el('tr', {}, el('th', {}, '동적 계획법(DP)'), el('td', { colspan: 4 }, el('span', { class: 'placeholder' }, '먼저 직접 골라 보고, DP 표를 끝까지 계산하면 공개됩니다.'))),
+        ? row('🏆 동적 계획법(DP)', dpSel, '용량 제한 안에서 최대 총가치를 보장')
+        : el('tr', {}, el('th', {}, '동적 계획법(DP)'), el('td', { colspan: 4 }, el('span', { class: 'placeholder' }, '정답을 가려 두었습니다. DP 표를 끝까지 계산하거나 맨 위 「정답 보기」를 누르면 공개됩니다.'))),
     ];
     box.replaceChildren(el('table', { class: 'compare-table' },
       el('thead', {}, el('tr', {}, ['방법', '선택 화물', '총무게(×100kg)', '총가치', '판정'].map((h) => el('th', {}, h)))),
@@ -1072,7 +1179,7 @@ summary { cursor: pointer; font-weight: 700; padding: 4px 0; }
 
     // 차이 설명
     if (!done) {
-      why.replaceChildren(el('p', {}, '💡 탐욕법 결과와 내 선택을 먼저 비교해 보세요. DP를 끝까지 실행하면 어느 쪽이 최적인지, 왜 차이가 나는지 설명합니다.'));
+      why.replaceChildren(el('p', {}, '💡 탐욕법 결과와 내 선택을 먼저 비교해 보세요. 정답을 공개하면 어느 쪽이 최적인지, 왜 차이가 나는지 설명합니다.'));
     } else {
       why.replaceChildren(...explainGreedyGap(g, dpSel, state.problem.capacity), ...explainUser(user, opt));
     }
@@ -1138,6 +1245,7 @@ summary { cursor: pointer; font-weight: 700; padding: 4px 0; }
     $('btn-run').addEventListener('click', runToEnd);
     $('btn-reset').addEventListener('click', resetRun);
     $('btn-auto').addEventListener('click', toggleAuto);
+    $('btn-toggle-answer').addEventListener('click', toggleAnswer);
   }
 
   function init() {

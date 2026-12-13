@@ -28,13 +28,33 @@ const IMG = path.join(__dirname, '..', 'docs', 'img');
     assert.equal(await page.locator('#items-body tr').count(), 3);
   });
 
+  await check('최적의 답 패널: 첫 화면에서 B·C / 48 / 10 / 10 과 막대 비교 표시', async () => {
+    const t = await text('#answer');
+    assert.match(t, /B 무게 5 · 가치 24/);
+    assert.match(t, /C 무게 5 · 가치 24/);
+    assert.match(t, /최대 총가치\s*48/);
+    assert.match(t, /10 \/ 10/);
+    assert.doesNotMatch(t, /null|undefined/);
+    assert.match(t, /30 · 최적보다 18 낮음/);
+    assert.equal(await page.locator('#picker .pick.opt').count(), 2);
+    if (SHOTS) await page.locator('section:has(#sec-answer)').screenshot({ path: path.join(IMG, 'answer.png') });
+  });
+
+  await check('정답 가리기/보기 토글', async () => {
+    await page.click('#btn-toggle-answer');
+    assert.match(await text('#answer'), /정답을 가려 두었습니다/);
+    assert.equal(await page.locator('#picker .pick.opt').count(), 0);
+    await page.click('#btn-toggle-answer');
+    assert.match(await text('#answer'), /최대 총가치/);
+  });
+
   await check('한 단계 진행 시 현재 칸·참조 칸 강조와 설명 표시', async () => {
     for (let k = 0; k < 6; k++) await page.click('#btn-step'); // dp[1][6]
     assert.equal(await page.locator('#dp-table td.cur').getAttribute('title'), 'dp[1][6]');
     assert.equal(await page.locator('#dp-table td.ex').count(), 1);
     assert.equal(await page.locator('#dp-table td.in').count(), 1);
     assert.match(await text('#step-explain'), /포함이 더 이득/);
-    if (SHOTS) await page.locator('section:has(#sec-dp)').screenshot({ path: path.join(IMG, 'dp-step.png') });
+    if (SHOTS) await page.locator('section:has(#sec-dp)').screenshot({ path: path.join(IMG, 'dp-step-early.png') });
   });
 
   await check('물품이 들어가지 않을 때 이유 설명', async () => {

@@ -143,3 +143,35 @@ details { margin: 6px 0; }
 summary { cursor: pointer; font-weight: 700; padding: 4px 0; }
 .guide p, .guide ul { margin: 6px 0 10px; color: #2d3546; }
 .footer { color: var(--muted); font-size: 13px; padding-bottom: 30px; }
+
+/* 최적의 답 패널 */
+.card.answer { border: 2px solid #e8b931; background: linear-gradient(180deg, #fffaf0 0%, #fff 70%); }
+.answer-main { display: grid; grid-template-columns: minmax(0, 2fr) 1fr 1fr; gap: 12px; margin: 6px 0 14px; }
+@media (max-width: 800px) { .answer-main { grid-template-columns: 1fr; } }
+.answer-main .label { color: var(--muted); font-size: 13px; margin-bottom: 6px; }
+.answer-combo .chips { display: flex; flex-wrap: wrap; gap: 8px; }
+.opt-chip { background: #fff3cc; border: 2px solid #e8b931; border-radius: 10px; padding: 6px 12px; font-size: 14px; }
+.opt-chip b { font-size: 18px; margin-right: 6px; }
+.opt-chip.none { background: #f3f5f9; border-color: var(--line); color: var(--muted); }
+.answer-kpi { border: 1px solid var(--line); background: #fff; border-radius: 10px; padding: 10px 14px; }
+.answer-kpi .value { font-size: 28px; font-weight: 800; line-height: 1.2; }
+.answer-kpi.gold { border: 2px solid #e8b931; }
+.answer-kpi.gold .value { color: #b07800; font-size: 34px; }
+.bars { display: grid; gap: 6px; }
+.bar-row { display: grid; grid-template-columns: 120px minmax(0, 1fr) 320px; gap: 10px; align-items: center; font-size: 14px; }
+@media (max-width: 800px) { .bar-row { grid-template-columns: 90px 1fr; } .bar-note { grid-column: 1 / -1; } }
+.bar-label { font-weight: 700; }
+.bar-track { height: 16px; background: #eceff4; border-radius: 999px; overflow: hidden; }
+.bar-fill { height: 100%; border-radius: 999px; }
+.bar-fill.dp { background: #e8b931; }
+.bar-fill.greedy { background: #8ea3c9; }
+.bar-fill.user { background: var(--brand); }
+.bar-note small { color: var(--muted); }
+.bar-note.over { color: var(--bad); font-weight: 700; }
+.bar-note.muted { color: var(--muted); grid-column: 2 / -1; }
+.answer-note { color: var(--muted); font-size: 13px; margin: 10px 0 0; }
+.pick { position: relative; }
+.pick.opt { border-color: #e8b931; box-shadow: 0 0 0 2px #fff3cc; }
+.pick.opt[aria-pressed=true] { border-color: var(--brand); }
+.opt-tag { position: absolute; top: -10px; right: 8px; font-style: normal; font-size: 11px; font-weight: 700; background: #e8b931; color: #fff; padding: 0 6px; border-radius: 999px; }
+.compare-table tr.best td, .compare-table tr.best th { background: #fff7dd; }
